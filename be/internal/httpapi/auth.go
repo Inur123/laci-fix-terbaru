@@ -263,7 +263,7 @@ func (a *API) sendOTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, "OTP_FAILED", "Gagal membuat OTP")
 		return
 	}
-	subject := "Kode Verifikasi Laci Digital"
+	subject := verificationTitle + " - Laci Digital"
 	bodyHTML := verificationEmailHTML(name, otp)
 	if err := a.sendMail(r.Context(), body.Email, subject, bodyHTML, "VERIFICATION", map[string]any{"name": name}); err != nil {
 		writeError(w, http.StatusBadGateway, "EMAIL_FAILED", "Gagal mengirim email verifikasi")
@@ -323,9 +323,10 @@ func (a *API) verifyOTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var name string
-	if a.db.QueryRow(r.Context(), `SELECT "name" FROM "User" WHERE LOWER("email")=$1`, body.Email).Scan(&name) == nil {
+	var active bool
+	if a.db.QueryRow(r.Context(), `SELECT "name","isActive" FROM "User" WHERE LOWER("email")=$1`, body.Email).Scan(&name, &active) == nil {
 		a.sendBackgroundMail(r.Context(), func(ctx context.Context) {
-			if err := a.sendMail(ctx, body.Email, "Email Berhasil Diverifikasi - Laci Digital", verifiedSuccessEmailHTML(name), "VERIFIED_SUCCESS", map[string]any{"name": name}); err != nil {
+			if err := a.sendMail(ctx, body.Email, verifiedTitle+" - Laci Digital", verifiedSuccessEmailHTML(name, active), "VERIFIED_SUCCESS", map[string]any{"name": name}); err != nil {
 				slog.Warn("verification confirmation email failed", "error", err)
 			}
 		})

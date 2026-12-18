@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react";
 import Link from "next/link";
-import { User, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
+import { User, Mail, Lock, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
@@ -14,6 +14,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { AlertTriangle, ServerCrash, Clock } from "lucide-react";
+
+const registrationSteps = [
+  {
+    title: "Data pimpinan",
+    description: "Masukkan nama pimpinan PAC dan alamat email yang masih aktif.",
+    icon: User,
+  },
+  {
+    title: "Verifikasi email",
+    description: "Setelah mendaftar, masukkan kode 6 digit yang kami kirim ke email Anda.",
+    icon: Mail,
+  },
+  {
+    title: "Aktivasi akun",
+    description: "Anda bisa masuk setelah Sekretaris Cabang mengaktifkan akun Anda.",
+    icon: ShieldCheck,
+  },
+];
 
 export default function RegisterForm({
   isCabangReady = true,
@@ -159,6 +177,8 @@ export default function RegisterForm({
   return (
     <AuthSplitLayout
       page="register"
+      brandDescription="Daftarkan akun Sekretaris PAC untuk mengelola data anggota dan arsip surat IPNU dan IPPNU Magetan."
+      features={registrationSteps}
       cardTitle="Buat akun baru"
       cardDescription={
         isCabangReady

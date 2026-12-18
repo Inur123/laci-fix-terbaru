@@ -1,37 +1,24 @@
-"use client";
+import { Mail } from "lucide-react";
 
-import { useState } from "react";
-import {
-  ArrowRight,
-  ChevronDown,
-  HelpCircle,
-  LayoutGrid,
-  Mail,
-  MessageCircle,
-  Shield,
-  User,
-  Wrench,
-} from "lucide-react";
-
-import { SiteFooter } from "@/components/features/public-v2/site-footer";
-import { SiteHeader } from "@/components/features/public-v2/site-header";
-import { cn } from "@/lib/utils";
+import { FAQQuestions } from "@/components/features/faq/faq-questions";
+import { InformationPage } from "@/components/features/public-v2/information-page";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 const faqs = [
   {
     kategori: "Umum",
     items: [
       {
-        q: "Apa itu Laci Digital?",
-        a: "Laci Digital adalah sistem administrasi internal PC IPNU IPPNU Kabupaten Magetan. Sistem ini dipakai untuk mengelola periode kepengurusan, data anggota, arsip surat, berkas pimpinan, pengajuan PAC, agenda kegiatan, presensi, riwayat aktivitas, dan administrasi akun dalam satu tempat.",
+        q: "Apa saja yang bisa saya lakukan di Laci Digital?",
+        a: "Pengurus PC IPNU IPPNU Kabupaten Magetan dan PAC menggunakan Laci Digital untuk mengelola data anggota, arsip surat, dokumen kepengurusan, pengajuan, agenda, dan presensi. Menu yang tersedia mengikuti peran akun Anda.",
       },
       {
-        q: "Siapa yang dapat menggunakan Laci Digital?",
-        a: "Pengguna utama Laci Digital adalah Sekretaris Cabang dan Sekretaris PAC yang memiliki akun aktif. Sekretaris Cabang mengelola data tingkat cabang serta administrasi akun PAC. Sekretaris PAC mengelola data milik PAC-nya dan mengirim pengajuan ke Cabang. Peserta kegiatan juga dapat mengisi presensi melalui tautan atau QR tanpa harus memiliki akun dashboard.",
+        q: "Apakah peserta kegiatan harus membuat akun?",
+        a: "Tidak. Buka tautan presensi atau pindai kode QR dari panitia. Isi data Anda selama sesi berlangsung. Setelah berhasil, simpan hasil presensi untuk keperluan pribadi. Tautan hasil memuat kode akses yang berlaku 30 menit.",
       },
       {
-        q: "Apakah Laci Digital dapat dibuka dari ponsel?",
-        a: "Ya. Laci Digital dapat digunakan melalui browser di komputer, laptop, tablet, atau ponsel. Beberapa proses, seperti login, unggah berkas, scan QR, dan unduh hasil ekspor, tetap bergantung pada izin browser serta koneksi internet perangkat.",
+        q: "Bisakah saya menggunakan Laci Digital dari ponsel?",
+        a: "Bisa. Buka Laci Digital melalui peramban ponsel. Jika Anda masuk sebagai pengurus, aktifkan layanan lokasi di perangkat dan izinkan peramban mengaksesnya. Untuk presensi, Anda cukup membuka tautan dari panitia.",
       },
     ],
   },
@@ -39,28 +26,28 @@ const faqs = [
     kategori: "Akun & Registrasi",
     items: [
       {
-        q: "Bagaimana alur pendaftaran akun PAC?",
-        a: "Buka halaman Daftar, isi nama pimpinan, email, dan password, lalu setujui Ketentuan Penggunaan serta Kebijakan Privasi. Sistem membuat akun dengan peran Sekretaris PAC dalam keadaan belum aktif. Kode OTP 6 digit dikirim ke email dan berlaku selama 5 menit. Setelah email terverifikasi, Sekretaris Cabang tetap harus mengaktifkan akun melalui menu Manajemen User sebelum akun dapat login.",
+        q: "Bagaimana cara mendaftarkan akun PAC?",
+        a: "Pilih Daftar, lalu isi nama pimpinan, email aktif, kata sandi, dan konfirmasinya. Baca dan setujui Ketentuan Penggunaan serta Kebijakan Privasi. Setelah memilih Daftar Sekarang, masukkan kode OTP enam digit dari email. Hubungi Sekretaris Cabang untuk aktivasi akun.",
       },
       {
-        q: "Mengapa halaman pendaftaran dapat ditutup sementara?",
-        a: "Pendaftaran PAC hanya dibuka ketika akun Sekretaris Cabang aktif dan Cabang memiliki periode kepengurusan aktif. Jika syarat ini belum terpenuhi, halaman pendaftaran menampilkan pemberitahuan agar pengguna menghubungi Sekretaris Cabang.",
+        q: "Mengapa pendaftaran belum tersedia?",
+        a: "Halaman Daftar memerlukan akun Sekretaris Cabang yang aktif dan periode kepengurusan Cabang yang aktif. Jika pendaftaran belum tersedia, hubungi Sekretaris Cabang untuk memeriksa keduanya.",
       },
       {
-        q: "Apakah login dengan Google dapat membuat akun baru?",
-        a: "Tidak. Login Google hanya bekerja untuk alamat email yang sudah terdaftar di Laci Digital dan akunnya sudah diaktifkan. Google digunakan untuk mencocokkan identitas email, bukan untuk mendaftarkan akun PAC baru.",
+        q: "Saya sudah memverifikasi email. Mengapa saya belum bisa masuk?",
+        a: "Verifikasi email memastikan Anda dapat mengakses alamat tersebut. Sekretaris Cabang tetap perlu mengaktifkan akun PAC melalui Manajemen User. Jika muncul pemberitahuan bahwa akun belum aktif, hubungi Cabang dan sebutkan nama PAC serta email pendaftaran.",
       },
       {
-        q: "Mengapa login meminta akses lokasi?",
-        a: "Lokasi digunakan sebagai bagian dari catatan keamanan aktivitas. Browser menyimpan koordinat dan alamat ringkas selama maksimal 24 jam, lalu backend mencatat lokasi bersama IP, browser, dan jenis perangkat pada aktivitas yang relevan. Jika izin lokasi ditolak, proses login tidak dapat dilanjutkan.",
+        q: "Apakah saya bisa langsung masuk dengan Google?",
+        a: "Pilih Masuk dengan Google dan gunakan alamat email yang sama dengan akun Laci Digital yang sudah aktif. Jika alamat tersebut belum terdaftar, buat akun PAC melalui halaman Daftar terlebih dahulu.",
       },
       {
-        q: "Saya lupa password. Bagaimana cara meresetnya?",
-        a: "Hubungi Sekretaris Cabang. Melalui menu Manajemen User, Sekretaris Cabang dapat membuat password sementara untuk akun PAC. Proses reset mengakhiri seluruh sesi lama pada akun tersebut. Setelah berhasil login, pengguna dapat mengganti password dari halaman Profil.",
+        q: "Mengapa halaman masuk meminta izin lokasi?",
+        a: "Laci Digital menggunakan lokasi untuk membantu menelusuri aktivitas akun. Jika formulir meminta izin, aktifkan lokasi perangkat, izinkan akses untuk situs ini di peramban, lalu muat ulang halaman. Peramban menyimpan informasi lokasi hingga 24 jam sejak pembaruan terakhir.",
       },
       {
-        q: "Mengapa akun yang sudah verifikasi email masih belum bisa login?",
-        a: "Verifikasi email dan aktivasi akun adalah dua tahap yang berbeda. OTP memastikan alamat email dapat diakses, sedangkan aktivasi akun dilakukan oleh Sekretaris Cabang. Login baru dapat dilakukan setelah kedua tahap selesai.",
+        q: "Saya lupa kata sandi akun PAC. Apa yang harus saya lakukan?",
+        a: "Hubungi Sekretaris Cabang. Di Manajemen User, Cabang dapat membuka detail akun PAC dan memilih Reset Password. Tindakan ini mengakhiri seluruh sesi akun Anda. Setelah masuk dengan kata sandi sementara, segera ganti kata sandi di Pengaturan Profil.",
       },
     ],
   },
@@ -68,36 +55,44 @@ const faqs = [
     kategori: "Fitur Dashboard",
     items: [
       {
-        q: "Apa perbedaan menu untuk Sekretaris Cabang dan Sekretaris PAC?",
-        a: "Kedua peran memiliki Dashboard, Pengajuan Berkas, Arsip Surat, Berkas Pimpinan, Data Anggota, Presensi, Periode, Profil, dan Riwayat Aktivitas. Sekretaris PAC juga memiliki Referensi Pengajuan. Sekretaris Cabang memiliki Berkas SP, Agenda Kegiatan, Manajemen User, Log Email, dan Backup Database. Data serta aksi tertentu tetap dibatasi oleh kepemilikan dan peran di backend.",
+        q: "Mengapa menu saya berbeda dari menu pengurus lain?",
+        a: "Sekretaris PAC memiliki menu Referensi Pengajuan. Sekretaris Cabang memiliki Berkas SP, Agenda Kegiatan, Manajemen User, Log Email, dan Backup Database. Jika hanya Dashboard dan Profil yang dapat dibuka, periksa status verifikasi email di Profil.",
       },
       {
-        q: "Bagaimana periode kepengurusan memengaruhi data?",
-        a: "Arsip, anggota, berkas, pengajuan, agenda, presensi, statistik, dan riwayat aktivitas dibaca dalam konteks periode. Pengguna dapat membuat periode, mengaktifkan satu periode, melihat periode lain, dan memindahkan salinan anggota ke periode tujuan. Menghapus periode juga menghapus data yang terhubung dengannya, sehingga konfirmasi penghapusan harus diperiksa dengan teliti.",
+        q: "Mengapa data periode sebelumnya tidak terlihat?",
+        a: "Buka menu Periode dan pilih Tampilkan pada periode yang Anda cari. Untuk menyalin anggota ke periode aktif, buka Data Anggota, pilih Salin dari Periode Lain, lalu pilih periode asal dan centang anggota yang diperlukan. Data sumber tetap tersimpan.",
       },
       {
-        q: "Bagaimana alur Pengajuan Berkas dari PAC ke Cabang?",
-        a: "Sekretaris PAC membuat pengajuan dengan nomor surat, penerima, tanggal, keperluan, deskripsi, dan file. Sekretaris Cabang meninjau pengajuan lalu menerima atau menolaknya. Penolakan memuat alasan. Perubahan status dicatat dan sistem mengirim email notifikasi jika layanan email tersedia. PAC dapat memantau status dan melihat pengajuan yang diterima melalui Referensi Pengajuan.",
+        q: "Bagaimana cara mengajukan surat dari PAC ke Cabang?",
+        a: "Pastikan PAC dan Cabang memiliki periode aktif. Buka Pengajuan Berkas, lalu pilih Buat Pengajuan. Isi nomor surat, penerima, tanggal, dan keperluan. Tambahkan deskripsi jika perlu, lalu unggah lampiran maksimal 2 MB. Selama statusnya Pending, Anda masih bisa mengedit pengajuan.",
       },
       {
-        q: "Apa perbedaan Arsip Surat, Berkas SP, dan Berkas Pimpinan?",
-        a: "Arsip Surat menyimpan surat masuk atau keluar dan file bersifat opsional. Berkas Pimpinan menyimpan dokumen kepengurusan Cabang atau PAC dan file juga dapat bersifat opsional sesuai form. Berkas SP hanya tersedia untuk Sekretaris Cabang dan file wajib diunggah.",
+        q: "Apa yang perlu saya periksa sebelum mengirim surat?",
+        a: "Gunakan Format Surat Baru di bagian Dokumen & Resources pada beranda sebagai acuan. Periksa kerapian tata letak, nomor dan tanggal surat, penerima, serta kelengkapan lampiran. Pastikan maksud surat jelas dan isi surat sesuai dengan keperluan yang Anda tulis di formulir.",
       },
       {
-        q: "Bagaimana Data Anggota dikelola?",
-        a: "Data Anggota menyimpan identitas, kontak, jabatan, pendidikan, perkaderan, dan foto. Daftar dapat dicari, difilter, diurutkan, dipaginasi, dan diekspor. Fitur impor Excel tidak digunakan. Sekretaris Cabang dapat melihat data lintas akun sesuai kewenangannya, sedangkan Sekretaris PAC dibatasi pada data miliknya.",
+        q: "Siapa yang menerima email saat PAC mengajukan surat?",
+        a: "Saat PAC mengirim pengajuan baru, Laci Digital mengirim konfirmasi ke email PAC pengaju dan pemberitahuan ke email admin Cabang. Email pertama berjudul “Pengajuan Berhasil Dikirim”. Pada tahap ini, status pengajuan masih Menunggu Verifikasi (Pending).\n\nSetelah Cabang mengambil keputusan, PAC mendapat email kedua dengan status Diterima atau Ditolak. Jika ditolak, email juga memuat alasan penolakan. Bila email belum masuk, periksa folder Spam dan status di menu Pengajuan Berkas.",
       },
       {
-        q: "Bagaimana agenda kegiatan dan presensi bekerja?",
-        a: "Agenda Kegiatan dikelola oleh Sekretaris Cabang. Presensi dapat dibuat oleh Cabang maupun PAC dan menghasilkan tautan atau QR untuk peserta. Form presensi hanya menerima data saat sesi berada dalam jadwal yang diizinkan, kecuali pengurus membuka sesi secara manual. Pengurus juga dapat menutup sesi manual dan melihat detail peserta.",
+        q: "Apa arti status Ditolak dan bagaimana cara memperbaikinya?",
+        a: "Status Ditolak berarti Sekretaris Cabang menilai surat atau lampiran belum memenuhi ketentuan administrasi. Misalnya, tata letak surat kurang rapi, bagian surat belum lengkap, atau isi surat belum sesuai dengan tujuan pengajuan.\n\nBaca Alasan Penolakan di email hasil pemeriksaan atau di detail Pengajuan Berkas. Perbaiki bagian yang disebutkan Cabang. Pengajuan yang sudah ditolak tidak dapat diedit. Pilih Buat Pengajuan untuk mengirim versi yang sudah diperbaiki.",
       },
       {
-        q: "Apakah data dapat diekspor?",
-        a: "Ya. Modul yang menyediakan tombol Export dapat mengunduh data sesuai filter yang sedang dipakai. Sistem mengambil seluruh halaman data yang cocok sebelum membuat file agar hasil ekspor tidak terpotong. Fitur impor Excel sudah tidak digunakan.",
+        q: "Dokumen mana yang wajib memiliki lampiran?",
+        a: "Saat membuat data baru, lampiran wajib untuk Pengajuan Berkas, Berkas Pimpinan, dan Berkas SP. Pada Arsip Surat, Anda dapat menyimpan informasi surat masuk atau keluar tanpa mengunggah lampiran.",
       },
       {
-        q: "Apa fungsi Riwayat Aktivitas, Log Email, dan Backup Database?",
-        a: "Riwayat Aktivitas mencatat aksi penting seperti login, perubahan data, unggah, penghapusan, dan perubahan status. Pengguna PAC melihat riwayat miliknya, sedangkan Cabang dapat memantau riwayat yang lebih luas. Log Email dan Backup Database hanya tersedia untuk Cabang. Backup baru dienkripsi dan sistem merotasi penyimpanan hingga 10 backup terbaru.",
+        q: "Bagaimana cara mengekspor data anggota?",
+        a: "Buka Data Anggota, periksa periode, lalu gunakan pencarian atau filter yang tersedia. Pilih Export untuk mengunduh data yang sesuai dalam format Excel. Periksa isi berkas sebelum membagikannya kepada pengurus yang berwenang.",
+      },
+      {
+        q: "Siapa yang dapat membuat agenda dan presensi?",
+        a: "Sekretaris Cabang mengelola Agenda Kegiatan. Sekretaris Cabang dan Sekretaris PAC dapat membuat presensi di menu Presensi. Buka detail presensi untuk membagikan tautan atau kode QR kepada peserta dan memeriksa daftar kehadiran.",
+      },
+      {
+        q: "Di mana saya bisa memeriksa aktivitas akun dan pengiriman email?",
+        a: "Buka Riwayat Aktivitas untuk melihat tindakan yang tercatat pada periode aktif. Sekretaris Cabang juga dapat memeriksa aktivitas lintas akun dan membuka Log Email untuk menelusuri status pengiriman pesan.",
       },
     ],
   },
@@ -105,20 +100,20 @@ const faqs = [
     kategori: "Keamanan & Privasi",
     items: [
       {
-        q: "Bagaimana Laci Digital melindungi akun dan data?",
-        a: "Password disimpan dalam bentuk hash, token sesi disimpan dalam bentuk digest, dan cookie sesi menggunakan HttpOnly serta SameSite. Data teks sensitif dan file baru dienkripsi dengan AES-GCM. Backend juga menerapkan pemeriksaan peran, kepemilikan data, pembatasan ukuran request, rate limit pada endpoint sensitif, validasi origin, dan token unduhan berjangka pendek.",
+        q: "Apa yang dapat dilihat PAC lain tentang pengajuan saya?",
+        a: "Referensi Pengajuan menampilkan pengajuan lintas PAC pada periode aktif Cabang dengan status Pending, Diterima, atau Ditolak. Rincian mencakup nama dan email pengaju, informasi surat, deskripsi, serta alasan penolakan jika ada. PAC lain tidak dapat mengunduh lampiran Anda dari menu ini.",
       },
       {
-        q: "Data keamanan apa yang dicatat?",
-        a: "Sesi dan riwayat aktivitas dapat mencatat waktu, alamat IP, user agent, nama browser, jenis perangkat, dan lokasi ringkas yang diberikan browser saat login. Catatan ini digunakan untuk audit internal dan penelusuran aktivitas akun.",
+        q: "Apa yang harus saya lakukan jika ada aktivitas yang tidak saya kenali?",
+        a: "Catat waktu dan tindakan yang terlihat di Riwayat Aktivitas. Jika masih dapat masuk, ganti kata sandi di Profil. Segera hubungi Sekretaris Cabang agar akses akun PAC dapat diperiksa dan sesi lama dapat diakhiri melalui Reset Password.",
       },
       {
-        q: "Apakah pengguna PAC dapat melihat data PAC lain?",
-        a: "Tidak untuk data yang dibatasi kepemilikan. Backend memeriksa akun pemilik, periode, dan peran sebelum membaca atau mengubah data. Sekretaris Cabang memiliki akses lintas PAC hanya pada fitur yang memang diberikan kepada peran Cabang.",
+        q: "Bagaimana cara memperbaiki data pribadi yang keliru?",
+        a: "Untuk data akun, buka Profil. Jika alamat email berubah, verifikasi kembali email baru. Untuk data anggota, hubungi pengurus yang mencatatnya. Untuk data presensi, hubungi panitia dengan menyebutkan nama dan tanggal kegiatan.",
       },
       {
-        q: "Apa yang terjadi saat data atau akun dihapus?",
-        a: "Penghapusan dari aplikasi bersifat permanen. Data utama di database dihapus dan file terkait di object storage ikut dijadwalkan untuk dihapus. Jika akun PAC dihapus oleh Cabang, data yang memiliki relasi ke akun tersebut ikut terhapus melalui aturan database. Salinan pada backup dapat tetap ada sampai terhapus oleh rotasi backup.",
+        q: "Apakah data yang sudah dihapus bisa dikembalikan?",
+        a: "Aplikasi tidak menyediakan tombol untuk membatalkan penghapusan. Jika Anda salah menghapus data, segera laporkan nama menu, periode, dan waktu kejadian kepada Cabang. Cabang dapat memeriksa cadangan yang tersedia di Backup Database. Pemulihan bergantung pada isi cadangan dan ketersediaan lampiran di penyimpanan terpisah.",
       },
     ],
   },
@@ -126,218 +121,56 @@ const faqs = [
     kategori: "Bantuan Teknis",
     items: [
       {
-        q: "Kode OTP tidak masuk. Apa yang harus dilakukan?",
-        a: "Periksa folder Spam atau Promosi, pastikan alamat email benar, lalu gunakan tombol Kirim ulang setelah waktu tunggu selesai. Setiap pengiriman membuat kode baru dan membatalkan kode sebelumnya. Jika layanan email gagal, hubungi Sekretaris Cabang atau tim pengelola.",
+        q: "Kode OTP belum masuk atau sudah kedaluwarsa. Bagaimana solusinya?",
+        a: "Periksa kembali alamat email serta folder Spam dan Promosi. Setelah hitung mundur selesai, pilih Kirim ulang kode verifikasi. Gunakan kode terbaru dalam waktu lima menit. Kode sebelumnya tidak berlaku lagi setelah sistem membuat kode baru.",
       },
       {
-        q: "Mengapa unggah file ditolak?",
-        a: "Sistem memeriksa ekstensi, isi file, dan ukuran. Dokumen menerima PDF, Word, atau PowerPoint sesuai batas pada form. Foto menerima format gambar yang didukung. Ubah file ke format yang diperbolehkan dan pastikan ukurannya tidak melebihi batas yang ditampilkan.",
+        q: "Mengapa berkas saya gagal diunggah?",
+        a: "Batas ukuran per berkas adalah 5 MB untuk Berkas Pimpinan dan 2 MB untuk Arsip Surat, Pengajuan Berkas, serta Berkas SP.\n\nKeempat formulir menerima PDF, Word (DOC atau DOCX), dan PowerPoint (PPT atau PPTX). Arsip Surat, Pengajuan Berkas, dan Berkas Pimpinan juga menerima gambar JPG, PNG, atau WebP. Batas ukuran foto anggota adalah 2 MB.",
       },
       {
-        q: "Halaman lambat atau data belum berubah. Apa yang harus dilakukan?",
-        a: "Periksa koneksi internet lalu muat ulang halaman. Laci Digital memakai pembaruan realtime untuk beberapa perubahan, tetapi koneksi realtime dapat terputus sementara. Jika masalah tetap terjadi, catat menu, waktu kejadian, dan pesan error, lalu kirimkan melalui tombol Laporkan Bug atau kontak pengelola.",
+        q: "Mengapa saya tidak bisa mengisi presensi?",
+        a: "Pastikan tautan sesuai dengan kegiatan dan periksa tanggal serta jam presensi dalam WIB. Jika sesi tertutup, konfirmasikan jadwal kepada panitia. Jika email atau nomor ponsel sudah tercatat untuk kegiatan itu, minta panitia memeriksa daftar peserta sebelum mencoba lagi.",
       },
       {
-        q: "Bagaimana menghubungi pengelola?",
-        a: "Kirim email ke lacipelajarnumagetan@gmail.com atau WhatsApp ke +62 858-5051-2135. Sertakan nama menu, waktu kejadian, dan tangkapan layar jika ada. Jangan mengirim password, kode OTP, atau cookie sesi.",
+        q: "Bagaimana cara melaporkan kendala kepada pengelola?",
+        a: `Gunakan menu Laporkan Bug di dashboard, kirim email ke ${CONTACT_EMAIL}, atau hubungi WhatsApp +62 858-5051-2135. Sertakan nama menu, waktu kejadian, langkah yang Anda lakukan, dan pesan yang muncul. Samarkan data pribadi pada tangkapan layar. Jangan kirim kata sandi atau OTP.`,
       },
     ],
   },
 ];
-
-function AccordionItem({
-  itemId,
-  q,
-  a,
-  isOpen,
-  onToggle,
-}: {
-  itemId: string;
-  q: string;
-  a: string;
-  isOpen: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div
-      className={cn(
-        "rounded-2xl border transition-colors",
-        isOpen
-          ? "border-slate-200/80 bg-[#f0fdf4]"
-          : "border-slate-200/80 bg-white hover:border-slate-300",
-      )}
-    >
-      <button
-        id={`${itemId}-trigger`}
-        type="button"
-        onClick={onToggle}
-        className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 rounded-2xl p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a8744] focus-visible:ring-offset-2"
-        aria-expanded={isOpen}
-        aria-controls={`${itemId}-content`}
-      >
-        <span className="text-sm font-semibold leading-snug text-slate-900">
-          {q}
-        </span>
-        <ChevronDown
-          aria-hidden="true"
-          className={cn(
-            "h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200",
-            isOpen && "rotate-180 text-[#15803d]",
-          )}
-        />
-      </button>
-      <div
-        id={`${itemId}-content`}
-        role="region"
-        aria-labelledby={`${itemId}-trigger`}
-        className={cn(
-          "overflow-hidden transition-[max-height] duration-200",
-          isOpen ? "max-h-[1200px]" : "max-h-0",
-        )}
-      >
-        <p className="whitespace-pre-line px-5 pb-5 text-sm leading-7 text-slate-600">
-          {a}
-        </p>
-      </div>
-    </div>
-  );
-}
-const categoryAppearance = {
-  Umum: {
-    icon: MessageCircle,
-    description: "Gambaran dasar dan pengguna Laci Digital.",
-    color: "bg-[#e6f7ed] text-[#0a8744]",
-  },
-  "Akun & Registrasi": {
-    icon: User,
-    description: "Pendaftaran, OTP, aktivasi, dan login.",
-    color: "bg-[#f3e8ff] text-[#7c3aed]",
-  },
-  "Fitur Dashboard": {
-    icon: LayoutGrid,
-    description: "Menu, alur kerja, periode, dan ekspor data.",
-    color: "bg-[#ffedd5] text-[#ea580c]",
-  },
-  "Keamanan & Privasi": {
-    icon: Shield,
-    description: "Batas akses, enkripsi, dan penghapusan data.",
-    color: "bg-[#e0f2fe] text-[#0284c7]",
-  },
-  "Bantuan Teknis": {
-    icon: Wrench,
-    description: "Solusi untuk kendala yang sering terjadi.",
-    color: "bg-[#e6f7ed] text-[#0a8744]",
-  },
-} as const;
 
 export default function FAQClient({
   isAuthenticated = false,
 }: {
   isAuthenticated?: boolean;
 }) {
-  const [openIndex, setOpenIndex] = useState<string | null>(null);
-
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#fbfdfc] text-[#091526]">
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#e3f6eb] via-[#f3fbf6] to-[#dff4e7]">
-        <div
-          aria-hidden="true"
-          className="absolute -right-20 top-12 size-72 rounded-full bg-[#bfe7cf]/45 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-20 left-10 size-60 rounded-full bg-white/65 blur-2xl"
-        />
-        <SiteHeader isAuthenticated={isAuthenticated} />
-        <div className="relative mx-auto max-w-4xl px-4 pb-16 pt-10 text-center sm:px-6 sm:pb-20 sm:pt-14 lg:px-8">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-white/85 text-[#0a8744] shadow-sm ring-1 ring-emerald-100">
-            <HelpCircle className="size-6" />
-          </div>
-          <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.2em] text-[#0a8744]">
-            Pusat Bantuan
-          </p>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Pertanyaan yang sering ditanyakan
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-            Jawaban berdasarkan fitur dan aturan yang saat ini berlaku di Laci
-            Digital.
-          </p>
-        </div>
-      </div>
-
-      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="space-y-12">
-          {faqs.map((section) => {
-            const appearance =
-              categoryAppearance[
-                section.kategori as keyof typeof categoryAppearance
-              ];
-            const Icon = appearance.icon;
-
-            return (
-              <section key={section.kategori}>
-                <div className="mb-5 flex items-center gap-3">
-                  <div
-                    className={cn(
-                      "flex size-11 shrink-0 items-center justify-center rounded-2xl",
-                      appearance.color,
-                    )}
-                  >
-                    <Icon className="size-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-sm font-extrabold uppercase tracking-[0.13em] text-[#091526]">
-                      {section.kategori}
-                    </h2>
-                    <p className="mt-0.5 text-sm text-slate-500">
-                      {appearance.description}
-                    </p>
-                  </div>
-                </div>
-                <div className="space-y-3">
-                  {section.items.map((item, index) => {
-                    const key = `${section.kategori}-${index}`;
-                    return (
-                      <AccordionItem
-                        key={key}
-                        itemId={key.replace(/[^a-zA-Z0-9-]/g, "-")}
-                        q={item.q}
-                        a={item.a}
-                        isOpen={openIndex === key}
-                        onToggle={() =>
-                          setOpenIndex(openIndex === key ? null : key)
-                        }
-                      />
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-
-        <section className="mt-16 rounded-[28px] bg-gradient-to-br from-[#075d32] to-[#043c22] px-6 py-9 text-center text-white shadow-xl shadow-emerald-950/10 sm:px-10 sm:py-11">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-white/10 text-emerald-100 ring-1 ring-white/15">
-            <Mail className="size-5" />
-          </div>
-          <h2 className="mt-4 text-2xl font-extrabold">
-            Masih memerlukan bantuan?
-          </h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-emerald-100/85">
-            Jelaskan menu, waktu kejadian, dan pesan error agar tim pengelola
-            dapat memeriksa masalah dengan tepat.
-          </p>
-          <a
-            href="mailto:lacipelajarnumagetan@gmail.com"
-            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-[#075d32] transition-colors hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#075d32]"
-          >
-            Kirim email
-            <ArrowRight className="size-4" />
-          </a>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
+    <InformationPage
+      title="Pertanyaan yang sering diajukan"
+      description="Panduan untuk pengurus Cabang, pengurus PAC, dan peserta kegiatan, mulai dari pendaftaran akun hingga pengisian presensi."
+      isAuthenticated={isAuthenticated}
+      sections={faqs.map(({ kategori, items }) => ({
+        title: kategori,
+        content: <FAQQuestions items={items} />,
+      }))}
+    >
+      <section className="pt-6 sm:pt-7">
+        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+          Masih memerlukan bantuan?
+        </h2>
+        <p className="mt-3 text-[15px] leading-[1.7] text-slate-700">
+          Ceritakan kendala Anda dan sebutkan kapan masalah terjadi. Jika Anda
+          menyertakan tangkapan layar, samarkan data pribadi terlebih dahulu.
+        </p>
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#0a8744] px-5 text-sm font-semibold text-white hover:bg-[#087038] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a8744]"
+        >
+          <Mail aria-hidden="true" className="size-4" />
+          Kirim email
+        </a>
+      </section>
+    </InformationPage>
   );
 }

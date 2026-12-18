@@ -76,7 +76,10 @@ export function AuthSplitLayout({
           },
         ])
   const resolvedTopBadge =
-    topBadge ?? (page === "login" ? "Layanan Cerdas Administrasi" : undefined)
+    topBadge ??
+    (page === "login" || page === "register"
+      ? "Layanan Cerdas Administrasi"
+      : undefined)
   const formBadge =
     page === "login"
       ? "Masuk ke Laci Digital"
@@ -184,7 +187,12 @@ export function AuthSplitLayout({
                   {resolvedDescription}
                 </p>
 
-                <div className="space-y-4 pt-1">
+                <div
+                  className={cn(
+                    "pt-1",
+                    page === "register" ? "space-y-6 text-balance" : "space-y-4"
+                  )}
+                >
                   {resolvedFeatures.map((item) => {
                     const Icon = item.icon
                     return (

@@ -10,8 +10,6 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgconn"
-
-	"laci-backend/internal/domain"
 )
 
 const (
@@ -356,8 +354,10 @@ func (a *API) mutatePengajuan(w http.ResponseWriter, r *http.Request, creating b
 	_ = a.createLog(r.Context(), r, auth.User, action, "PENGAJUAN_BERKAS", action+" pengajuan PAC: "+number, id)
 	a.notify(r.Context(), map[string]any{"type": "pengajuan.changed", "id": id, "userId": auth.User.ID})
 	if creating {
+		createdAt := time.Now().In(time.FixedZone("WIB", 7*60*60))
 		a.sendBackgroundMail(r.Context(), func(ctx context.Context) {
-			a.sendPengajuanCreated(ctx, auth.User, number, id)
+			data := a.newPengajuanEmailData(id, auth.User.Name, number, createdAt)
+			a.sendPengajuanCreated(ctx, auth.User.Email, data)
 		})
 	}
 	writeJSON(w, map[bool]int{true: 201, false: 200}[creating], map[string]any{"success": message, "data": map[string]string{"id": id}})
@@ -411,7 +411,8 @@ func (a *API) updatePengajuanStatus(w http.ResponseWriter, r *http.Request) {
 	}
 	id := chi.URLParam(r, "id")
 	var number, email, name, ownerID, currentStatus string
-	if err := a.db.QueryRow(r.Context(), `SELECT b."noSurat",u."email",u."name",b."userId",b."status"::text FROM "PengajuanBerkas" b JOIN "User" u ON u."id"=b."userId" WHERE b."id"=$1`, id).Scan(&number, &email, &name, &ownerID, &currentStatus); err != nil {
+	var createdAt time.Time
+	if err := a.db.QueryRow(r.Context(), `SELECT b."noSurat",u."email",u."name",b."userId",b."status"::text,b."createdAt" FROM "PengajuanBerkas" b JOIN "User" u ON u."id"=b."userId" WHERE b."id"=$1`, id).Scan(&number, &email, &name, &ownerID, &currentStatus, &createdAt); err != nil {
 		writeLookupError(w, err, "NOT_FOUND", "Pengajuan tidak ditemukan")
 		return
 	}
@@ -451,7 +452,9 @@ func (a *API) updatePengajuanStatus(w http.ResponseWriter, r *http.Request) {
 	_ = a.createLog(r.Context(), r, auth.User, action, "PENGAJUAN_BERKAS", logLabel+" pengajuan PAC: "+plain, id)
 	a.notify(r.Context(), map[string]any{"type": "pengajuan.status", "id": id, "userId": ownerID, "status": body.Status})
 	a.sendBackgroundMail(r.Context(), func(ctx context.Context) {
-		a.sendPengajuanStatus(ctx, email, name, plain, id, body.Status, reasonText)
+		data := a.newPengajuanEmailData(id, name, plain, createdAt)
+		data.Status, data.Reason = body.Status, reasonText
+		a.sendPengajuanStatus(ctx, email, data)
 	})
 	writeJSON(w, 200, map[string]any{"success": "Pengajuan berhasil " + label + "!"})
 }
@@ -532,20 +535,27 @@ func (a *API) pengajuanDownloadToken(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"token": token})
 }
 
-func (a *API) sendPengajuanCreated(ctx context.Context, user domain.User, number, id string) {
-	ctx, cancel := context.WithTimeout(ctx, 45*time.Second)
-	defer cancel()
-	detail := a.cfg.FrontendURL + "/dashboard/pengajuan-berkas/" + id
-	data := pengajuanEmailData{UserName: user.Name, PACName: user.Name, Number: number, Date: time.Now().Format("02/01/2006"), DetailURL: detail}
-	_ = a.sendMail(ctx, user.Email, "Pengajuan Berhasil: "+user.Name+" - "+number, pengajuanCreatedUserEmailHTML(data), "PENGAJUAN_USER", map[string]any{"id": id})
-	if a.cfg.AdminNotificationEmail != "" {
-		_ = a.sendMail(ctx, a.cfg.AdminNotificationEmail, "[NOTIFIKASI] Pengajuan Baru: "+user.Name+" - "+number, pengajuanCreatedAdminEmailHTML(data), "PENGAJUAN_ADMIN", map[string]any{"id": id})
+func (a *API) newPengajuanEmailData(id, pacName, number string, createdAt time.Time) pengajuanEmailData {
+	return pengajuanEmailData{
+		ID:        id,
+		PACName:   pacName,
+		Number:    number,
+		Date:      pengajuanEmailDate(createdAt),
+		DetailURL: a.cfg.FrontendURL + "/dashboard/pengajuan-berkas/" + id,
 	}
 }
-func (a *API) sendPengajuanStatus(ctx context.Context, email, name, number, id, status, reason string) {
+
+func (a *API) sendPengajuanCreated(ctx context.Context, email string, data pengajuanEmailData) {
+	ctx, cancel := context.WithTimeout(ctx, 45*time.Second)
+	defer cancel()
+	_ = a.sendMail(ctx, email, data.subject(pengajuanCreatedUserTitle), pengajuanCreatedUserEmailHTML(data), "PENGAJUAN_USER", map[string]any{"id": data.ID})
+	if a.cfg.AdminNotificationEmail != "" {
+		_ = a.sendMail(ctx, a.cfg.AdminNotificationEmail, data.subject(pengajuanCreatedAdminTitle), pengajuanCreatedAdminEmailHTML(data), "PENGAJUAN_ADMIN", map[string]any{"id": data.ID})
+	}
+}
+
+func (a *API) sendPengajuanStatus(ctx context.Context, email string, data pengajuanEmailData) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	detail := a.cfg.FrontendURL + "/dashboard/pengajuan-berkas/" + id
-	data := pengajuanEmailData{UserName: name, PACName: name, Number: number, DetailURL: detail, Status: status, Reason: reason}
-	_ = a.sendMail(ctx, email, "Update Pengajuan: "+status+" - "+name+" ("+number+")", pengajuanStatusEmailHTML(data), "PENGAJUAN_STATUS", map[string]any{"id": id, "status": status})
+	_ = a.sendMail(ctx, email, data.subject(data.statusTitle()), pengajuanStatusEmailHTML(data), "PENGAJUAN_STATUS", map[string]any{"id": data.ID, "status": data.Status})
 }

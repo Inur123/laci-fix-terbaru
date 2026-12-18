@@ -1,10 +1,13 @@
 import "server-only";
 
 import { cookies, headers } from "next/headers";
+import { publicErrorDigest } from "./error-status";
 
 const backendUrl = (process.env.BACKEND_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
 
 export class BackendError extends Error {
+  readonly digest?: string;
+
   constructor(
     message: string,
     public readonly status: number,
@@ -12,6 +15,7 @@ export class BackendError extends Error {
   ) {
     super(message);
     this.name = "BackendError";
+    this.digest = publicErrorDigest(status, code);
   }
 }
 

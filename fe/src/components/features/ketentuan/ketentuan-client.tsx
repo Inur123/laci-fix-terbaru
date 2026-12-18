@@ -1,108 +1,107 @@
-import { FileText } from "lucide-react";
-
 import { LegalPageShell } from "@/components/features/public-v2/legal-page-shell";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 const sections = [
   {
     title: "1. Ruang Lingkup",
-    content: `Ketentuan ini berlaku saat Anda mengakses atau menggunakan Laci Digital, sistem administrasi internal PC IPNU IPPNU Kabupaten Magetan.
+    content: `PC IPNU IPPNU Kabupaten Magetan mengelola Laci Digital untuk administrasi Pimpinan Cabang (PC) dan Pimpinan Anak Cabang (PAC). Ketentuan ini berlaku bagi pengurus yang menggunakan akun dan peserta yang mengisi presensi kegiatan.
 
-Dengan menggunakan Laci Digital, Anda menyatakan telah membaca dan menyetujui ketentuan ini serta Kebijakan Privasi. Jika tidak setuju, jangan membuat akun, login, atau memasukkan data ke sistem.`,
+Baca Ketentuan Penggunaan dan Kebijakan Privasi sebelum mendaftar. Dengan mencentang persetujuan pada formulir pendaftaran, Anda menyatakan telah membaca dan menyetujui kedua dokumen tersebut.`,
   },
   {
     title: "2. Pengguna dan Peran",
-    content: `Laci Digital digunakan oleh pengurus yang diberi kewenangan sebagai Sekretaris Cabang atau Sekretaris PAC.
+    content: `Gunakan akun sesuai mandat kepengurusan Anda. Setiap peran memiliki tugas dan batas akses yang berbeda.
 
-Sekretaris Cabang mengelola administrasi tingkat cabang, akun PAC, agenda kegiatan, Berkas SP, log email, dan backup database.
-
-Sekretaris PAC mengelola data PAC-nya, termasuk anggota, arsip, berkas pimpinan, presensi, periode, serta pengajuan ke Cabang.
-
-Peserta kegiatan dapat mengisi presensi melalui tautan publik atau QR tanpa memperoleh akses ke dashboard.`,
+• Sekretaris Cabang mengelola administrasi Cabang, akun PAC, Berkas SP, dan agenda kegiatan. Cabang juga memeriksa pengajuan PAC serta mengelola cadangan basis data.
+• Sekretaris PAC mengelola administrasi PAC yang diwakilinya, mengirim pengajuan ke Cabang, dan menggunakan Referensi Pengajuan.
+• Peserta kegiatan dapat mengisi presensi melalui tautan atau kode QR dari panitia tanpa membuat akun pengurus.`,
   },
   {
     title: "3. Pendaftaran, Verifikasi, dan Aktivasi",
-    content: `Pendaftaran umum membuat akun Sekretaris PAC dalam keadaan belum aktif. Pengguna harus memverifikasi email dengan kode OTP 6 digit. Kode berlaku selama 5 menit dan kode baru menggantikan kode sebelumnya.
+    content: `Pendaftaran melalui halaman Daftar tersedia saat Sekretaris Cabang memiliki akun dan periode kepengurusan yang aktif. Gunakan nama pimpinan yang Anda wakili dan alamat email yang dapat Anda akses.
 
-Verifikasi email tidak otomatis mengaktifkan akun. Sekretaris Cabang harus memeriksa dan mengaktifkan akun melalui Manajemen User.
+Laci Digital membuat akun Sekretaris PAC dengan status belum aktif. Untuk memverifikasi email, masukkan kode sekali pakai (OTP) enam digit dalam waktu lima menit. Jika Anda meminta kode baru, gunakan kode terbaru.
 
-Pendaftaran hanya tersedia ketika akun Cabang dan periode Cabang yang aktif sudah tersedia. Pengguna wajib memberikan nama dan alamat email yang benar serta tidak boleh mendaftarkan akun atas nama orang lain tanpa kewenangan.`,
+Sekretaris Cabang mengatur aktivasi akun melalui Manajemen User. Verifikasi email tidak mengaktifkan akun secara otomatis. Pengurus memerlukan akun aktif dan email terverifikasi untuk menggunakan seluruh menu sesuai perannya.`,
   },
   {
     title: "4. Login dan Keamanan Akun",
-    content: `Pengguna bertanggung jawab menjaga password dan perangkat yang dipakai untuk mengakses Laci Digital. Jangan membagikan password, kode OTP, cookie sesi, atau password sementara.
+    content: `Gunakan kata sandi yang unik dan jaga kerahasiaan kode OTP serta kata sandi sementara. Keluar dari akun setelah menggunakan perangkat bersama.
 
-Login dengan Google hanya dapat dipakai oleh email yang sudah terdaftar dan akun yang sudah aktif. Fitur ini tidak membuat akun baru.
+Formulir masuk memerlukan informasi lokasi dari peramban. Anda dapat masuk dengan email dan kata sandi atau menggunakan akun Google dengan alamat email yang terdaftar pada akun Laci Digital yang aktif.
 
-Sistem meminta lokasi browser saat login untuk mencatat keamanan aktivitas. Jika izin lokasi tidak diberikan, login tidak dapat dilanjutkan.
-
-Jika akun diduga diakses pihak lain, segera hubungi Sekretaris Cabang untuk menonaktifkan akun atau mereset password. Reset password mengakhiri seluruh sesi lama akun tersebut.`,
+Jika Anda kehilangan akses atau mencurigai penggunaan akun PAC tanpa izin, segera hubungi Sekretaris Cabang. Cabang dapat menonaktifkan akun atau mengatur ulang kata sandinya. Pengaturan ulang oleh Cabang mengakhiri seluruh sesi akun tersebut.`,
   },
   {
     title: "5. Hak Akses dan Batas Kewenangan",
-    content: `Pengguna hanya boleh membaca, menambah, mengubah, mengunduh, mengekspor, atau menghapus data yang berada dalam kewenangan perannya.
+    content: `Akses data hanya untuk tugas organisasi yang menjadi tanggung jawab Anda. Sekretaris Cabang dapat meninjau data lintas PAC pada menu yang menyediakan akses tersebut. Sekretaris PAC mengelola data internal PAC yang diwakilinya.
 
-Sekretaris PAC tidak boleh mencoba mengakses data PAC lain, fungsi Cabang, backup, log email, atau manajemen akun.
+Melalui Referensi Pengajuan, Sekretaris PAC dapat membaca rincian pengajuan PAC lain pada periode aktif Cabang, termasuk status dan alasan penolakan jika ada. Hak melihat referensi tidak mencakup hak mengubah pengajuan atau mengunduh lampiran milik PAC lain.
 
-Sekretaris Cabang dapat mengakses data lintas PAC hanya melalui fitur yang memang tersedia bagi peran Cabang. Hak akses Cabang harus digunakan untuk kepentingan administrasi dan pengawasan organisasi.`,
+Jangan menyebarkan hasil ekspor, berkas, data kontak, atau cadangan basis data kepada pihak yang tidak berwenang.`,
   },
   {
     title: "6. Data Organisasi dan Periode",
-    content: `Data pada Laci Digital dikelompokkan menurut akun dan periode kepengurusan. Pengguna bertanggung jawab memilih periode yang benar sebelum memasukkan atau mengubah data.
+    content: `Periksa periode aktif sebelum menambah data. Di menu Periode, pilih Tampilkan untuk melihat arsip tanpa mengubah periode aktif. Pilih Aktifkan hanya jika Anda memang hendak mengganti periode kepengurusan yang berjalan.
 
-Perubahan periode aktif memengaruhi data dan statistik yang ditampilkan. Fitur salin anggota membuat data baru pada periode tujuan dan tidak menghapus data sumber.
+Fitur Salin dari Periode Lain membuat salinan data anggota di periode aktif dan mempertahankan data sumber.
 
-Menghapus periode dapat menghapus arsip, anggota, berkas, pengajuan, agenda, presensi, dan riwayat yang terhubung melalui relasi database. Periksa ringkasan serta konfirmasi sebelum menjalankan penghapusan.`,
+Periode aktif tidak dapat dihapus. Sebelum menghapus periode lain, periksa ringkasan data dan pastikan organisasi tidak lagi memerlukan arsipnya. Penghapusan dapat mencakup data anggota, surat, pengajuan, agenda, presensi, dan catatan aktivitas yang terkait.`,
   },
   {
     title: "7. Berkas dan Konten yang Diunggah",
-    content: `Pengguna hanya boleh mengunggah dokumen dan foto yang sah, relevan dengan kegiatan organisasi, dan berada dalam kewenangannya.
+    content: `Unggah hanya dokumen dan foto yang Anda berhak gunakan untuk administrasi organisasi. Periksa penerima, isi, dan lampiran sebelum mengirim. Ikuti format dan batas ukuran yang tertera pada setiap formulir.
 
-Sistem memeriksa ukuran, ekstensi, dan isi file. Dokumen menerima format PDF, Word, atau PowerPoint sesuai batas yang ditampilkan pada form. Foto menerima format gambar yang didukung.
+Jika Anda memasukkan data anggota atau peserta, jelaskan tujuan penggunaannya kepada orang yang bersangkutan. Batasi isian pada informasi yang diperlukan. Untuk data anak, pastikan orang tua atau wali telah memberikan persetujuan sebelum data dimasukkan.
 
-Pengguna dilarang mengunggah malware, dokumen palsu, konten yang melanggar hukum, atau data pribadi yang tidak diperlukan. Pengguna bertanggung jawab memastikan organisasi berhak menyimpan dan memproses berkas tersebut.`,
+Hindari mencantumkan NIK, nomor telepon pribadi, atau informasi rahasia dalam uraian pengajuan dan alasan penolakan yang dapat dibaca PAC lain.`,
   },
   {
     title: "8. Pengajuan, Presensi, dan Notifikasi",
-    content: `Sekretaris PAC bertanggung jawab atas isi dan file Pengajuan Berkas yang dikirim ke Cabang. Sekretaris Cabang dapat menerima atau menolak pengajuan berdasarkan pemeriksaan administrasi. Alasan penolakan harus digunakan untuk menjelaskan koreksi yang diperlukan.
+    content: `Sekretaris PAC bertanggung jawab atas kebenaran surat dan lampiran yang diajukan. Sekretaris Cabang memeriksa kesesuaiannya dengan ketentuan administrasi organisasi. Pemeriksaan mencakup kelengkapan unsur surat, kerapian tata letak, serta kesesuaian isi surat dengan tujuan pengajuan.
 
-Presensi hanya boleh dipakai untuk kegiatan organisasi yang sah. Pengurus bertanggung jawab menetapkan jadwal, membuka atau menutup sesi, dan menjaga QR atau tautan presensi dari penggunaan yang tidak semestinya.
+Saat PAC mengirim pengajuan baru, Laci Digital mengirim email konfirmasi ke akun PAC pengaju dan pemberitahuan ke alamat email yang ditetapkan Cabang untuk menerima pengajuan. Konfirmasi awal menandakan pengajuan sudah tercatat dan menunggu pemeriksaan.
 
-Sistem dapat mengirim email untuk OTP, hasil verifikasi, pengajuan baru, dan perubahan status. Keterlambatan atau kegagalan email dapat terjadi jika layanan SMTP atau jaringan sedang bermasalah.`,
+PAC dapat memantau prosesnya di menu Pengajuan Berkas.
+
+• Pending berarti pengajuan masih menunggu keputusan Cabang. PAC dapat memperbaiki pengajuan selama status ini berlaku.
+• Diterima berarti Cabang menilai berkas telah memenuhi ketentuan administrasi untuk pengajuan tersebut.
+• Ditolak berarti surat atau lampirannya belum memenuhi ketentuan administrasi. Sekretaris Cabang wajib menjelaskan bagian yang perlu diperbaiki dalam Alasan Penolakan.
+
+Setelah Cabang mengambil keputusan, Laci Digital mengirim email hasil pemeriksaan kepada PAC pengaju. Jika pengajuan ditolak, email dan halaman detail memuat alasan penolakan. Perbaiki surat atau lampiran sesuai catatan Cabang, lalu buat pengajuan baru. Jika email belum tiba, periksa status di aplikasi.
+
+Sebelum menerbitkan agenda, periksa judul, waktu, dan lokasi karena informasi tersebut dapat dilihat publik.
+
+Panitia menetapkan jadwal presensi dan membagikan tautan atau kode QR kepada peserta kegiatan. Isi presensi dengan data Anda sendiri selama sesi berlangsung. Simpan tautan hasil presensi untuk keperluan pribadi.`,
   },
   {
     title: "9. Larangan",
-    content: `Pengguna dilarang:
+    content: `Selama menggunakan Laci Digital, Anda dilarang melakukan tindakan berikut.
 
-• mencoba melewati autentikasi, pembatasan peran, atau kepemilikan data;
-• mengganggu API, realtime, database, object storage, atau layanan email;
-• menggunakan akun orang lain atau membagikan kredensial;
-• memasukkan data palsu, memanipulasi presensi, atau mengubah status pengajuan tanpa kewenangan;
-• menyebarkan hasil ekspor, backup, data anggota, atau berkas organisasi kepada pihak yang tidak berwenang;
-• memakai Laci Digital untuk kepentingan di luar administrasi PC IPNU IPPNU Kabupaten Magetan.`,
+• Menggunakan akun orang lain, membagikan kredensial, atau mencoba mengakses data di luar kewenangan Anda.
+• Memalsukan dokumen, mengisi presensi atas nama orang lain, atau mengubah catatan tanpa izin.
+• Mengunggah program berbahaya, mengganggu layanan, atau menghindari pembatasan akses.
+• Menggunakan data anggota, peserta, atau pengurus untuk kepentingan di luar administrasi organisasi tanpa dasar yang sah.`,
   },
   {
     title: "10. Penghapusan dan Backup",
-    content: `Penghapusan data dari aplikasi bersifat permanen. File terkait akan ikut dihapus dari object storage apabila proses penyimpanan tersedia.
+    content: `Periksa kembali pilihan Anda sebelum mengonfirmasi penghapusan. Aplikasi tidak menyediakan tombol untuk memulihkan data yang sudah dihapus. Saat Cabang menghapus akun PAC, basis data juga menghapus catatan yang terhubung dengan akun tersebut melalui relasi penghapusan.
 
-Sekretaris Cabang dapat menghapus akun PAC. Relasi database membuat data yang terhubung dengan akun tersebut ikut terhapus.
+Lampiran tersimpan terpisah dari basis data. Jika Anda perlu memastikan penghapusan berkas tertentu setelah menghapus akun atau periode, hubungi pengelola.
 
-Backup database baru dienkripsi dan sistem menyimpan hingga 10 backup terbaru. Karena itu, salinan data yang sudah dihapus dari data aktif dapat tetap berada dalam backup sampai backup tersebut terhapus oleh rotasi.`,
+Pengelola menggunakan cadangan basis data untuk pemulihan sistem. Laci Digital mengatur rotasi agar tersisa 10 cadangan terbaru. Cadangan lama masih dapat memuat catatan yang sudah dihapus. Pemulihan basis data tidak serta-merta memulihkan lampiran.`,
   },
   {
     title: "11. Ketersediaan dan Perubahan Layanan",
-    content: `Laci Digital bergantung pada koneksi internet, database, object storage R2, layanan email, Google OAuth, reCAPTCHA, dan beberapa layanan data eksternal. Pengelola berusaha menjaga layanan tetap tersedia, tetapi tidak menjamin layanan bebas gangguan setiap saat.
+    content: `Pemeliharaan, gangguan jaringan, atau kendala pada layanan pihak ketiga dapat memengaruhi akses, pengiriman email, dan unggahan. Jika koneksi terputus saat menyimpan, periksa daftar data atau status pengajuan sebelum mengirim ulang.
 
-Pengelola dapat melakukan pemeliharaan, memperbaiki keamanan, mengubah fitur, atau membatasi akses saat diperlukan. Perubahan ketentuan yang memengaruhi pengguna akan ditampilkan melalui sistem atau sarana komunikasi organisasi.`,
+Pengelola dapat menyesuaikan fitur dan ketentuan penggunaan. Periksa tanggal pembaruan di halaman ini untuk mengetahui kapan ketentuan terakhir berubah.`,
   },
   {
     title: "12. Pelanggaran dan Kontak",
-    content: `Sekretaris Cabang dapat menonaktifkan atau menghapus akun PAC yang melanggar ketentuan, menggunakan data tanpa kewenangan, atau membahayakan sistem. Tindakan organisasi atau hukum lain dapat dilakukan sesuai tingkat pelanggaran.
+    content: `Sekretaris Cabang dapat menonaktifkan atau menghapus akun PAC yang disalahgunakan. Jika Anda menduga ada pelanggaran atau akses Anda dibatasi karena kekeliruan, hubungi pengelola untuk meminta pemeriksaan.
 
-Pertanyaan mengenai ketentuan ini dapat disampaikan melalui:
-
-Email: lacipelajarnumagetan@gmail.com
-WhatsApp: +62 858-5051-2135
-Lokasi: Magetan, Jawa Timur, Indonesia`,
+Kirim email ke ${CONTACT_EMAIL} atau hubungi WhatsApp +62 858-5051-2135. Sertakan nama pimpinan, waktu kejadian, dan uraian singkat. Jangan mengirim kata sandi, kode OTP, atau dokumen pribadi yang tidak diperlukan.`,
   },
 ];
 
@@ -113,11 +112,9 @@ export default function KetentuanClient({
 }) {
   return (
     <LegalPageShell
-      badge="Legal"
-      title="Ketentuan Penggunaan"
-      description="Aturan ini menjelaskan siapa yang dapat menggunakan Laci Digital, batas akses setiap peran, serta tanggung jawab saat mengelola data organisasi."
-      updatedAt="30 Oktober 2026"
-      icon={FileText}
+      path="/ketentuan-penggunaan"
+      description="Ketentuan ini mengatur penggunaan akun, pengelolaan dokumen organisasi, dan tanggung jawab pengurus serta peserta kegiatan di Laci Digital."
+      updatedAt="18 Desember 2026"
       sections={sections}
       isAuthenticated={isAuthenticated}
     />

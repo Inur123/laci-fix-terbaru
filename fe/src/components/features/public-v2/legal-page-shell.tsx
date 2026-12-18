@@ -1,7 +1,11 @@
-import type { ComponentType } from "react";
+import Link from "next/link";
 
-import { SiteFooter } from "@/components/features/public-v2/site-footer";
-import { SiteHeader } from "@/components/features/public-v2/site-header";
+import { InformationPage } from "@/components/features/public-v2/information-page";
+
+const documents = {
+  "/ketentuan-penggunaan": "Ketentuan Penggunaan",
+  "/kebijakan-privasi": "Kebijakan Privasi",
+};
 
 interface LegalSection {
   title: string;
@@ -9,73 +13,76 @@ interface LegalSection {
 }
 
 interface LegalPageShellProps {
-  badge: string;
-  title: string;
+  path: keyof typeof documents;
   description: string;
   updatedAt: string;
-  icon: ComponentType<{ className?: string }>;
   sections: LegalSection[];
   isAuthenticated?: boolean;
 }
 
+function SectionContent({ content }: { content: string }) {
+  return content.split("\n\n").map((block, index) => {
+    if (block.startsWith("• ")) {
+      return (
+        <ul
+          key={index}
+          className="list-disc space-y-1 pl-5 marker:text-[#0a8744]"
+        >
+          {block.split("\n").map((line) => (
+            <li key={line} className="pl-1">
+              {line.slice(2)}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+
+    return (
+      <p key={index} className="whitespace-pre-line">
+        {block}
+      </p>
+    );
+  });
+}
+
 export function LegalPageShell({
-  badge,
-  title,
+  path,
   description,
   updatedAt,
-  icon: Icon,
   sections,
   isAuthenticated = false,
 }: LegalPageShellProps) {
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#fbfdfc] text-[#091526]">
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#e3f6eb] via-[#f3fbf6] to-[#dff4e7]">
-        <div
-          aria-hidden="true"
-          className="absolute -right-20 top-10 size-72 rounded-full bg-[#bfe7cf]/45 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-20 left-8 size-64 rounded-full bg-white/70 blur-2xl"
-        />
-        <SiteHeader isAuthenticated={isAuthenticated} />
-        <div className="relative mx-auto max-w-4xl px-4 pb-14 pt-10 sm:px-6 sm:pb-18 sm:pt-14 lg:px-8">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-white/85 text-[#0a8744] shadow-sm ring-1 ring-emerald-100">
-            <Icon className="size-6" />
-          </div>
-          <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.2em] text-[#0a8744]">
-            {badge}
-          </p>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-5xl">
-            {title}
-          </h1>
-          <p className="mt-3 text-sm font-medium text-slate-500">
-            Terakhir diperbarui: {updatedAt}
-          </p>
-          <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-            {description}
-          </p>
-        </div>
-      </div>
-
-      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="space-y-5">
-          {sections.map((section) => (
-            <section
-              key={section.title}
-              className="rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_35px_-26px_rgba(15,23,42,0.28)] sm:p-7"
+    <InformationPage
+      title={documents[path]}
+      description={description}
+      updatedAt={updatedAt}
+      isAuthenticated={isAuthenticated}
+      navigation={
+        <nav
+          aria-label="Dokumen Laci Digital"
+          className="flex flex-wrap gap-x-4 text-xs font-semibold min-[360px]:gap-x-6 min-[360px]:text-[13px] sm:text-sm"
+        >
+          {Object.entries(documents).map(([href, name]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={href === path ? "page" : undefined}
+              className="inline-flex min-h-11 items-center border-b-2 border-transparent text-slate-600 hover:text-[#087038] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a8744] aria-[current=page]:border-[#0a8744] aria-[current=page]:text-[#087038]"
             >
-              <h2 className="text-base font-extrabold text-[#091526] sm:text-lg">
-                {section.title}
-              </h2>
-              <div className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">
-                {section.content}
-              </div>
-            </section>
+              {name}
+            </Link>
           ))}
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+        </nav>
+      }
+      sections={sections.map(({ title, content }) => ({
+        title: title.replace(/^\d+\.\s*/, ""),
+        content: (
+          <div className="mt-3 space-y-3 text-[15px] leading-[1.7] wrap-anywhere text-slate-700">
+            <SectionContent content={content} />
+          </div>
+        ),
+      }))}
+    />
   );
 }

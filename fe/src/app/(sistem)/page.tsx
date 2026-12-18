@@ -6,10 +6,10 @@ import { publicFont } from "@/lib/public-font";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const session = await auth();
-
-  //  Use cached stats
-  const { anggotaCount, suratCount } = await getPublicStats();
+  const [session, { anggotaCount, suratCount }] = await Promise.all([
+    auth(),
+    getPublicStats(),
+  ]);
 
   return (
     <div className={publicFont.className}>

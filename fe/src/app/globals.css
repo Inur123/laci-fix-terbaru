@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant short-screen (@media (max-height: 28rem));
+
 /* Forced Light Mode Only */
 
 @theme inline {

@@ -6,7 +6,7 @@ import { publicFont } from "@/lib/public-font";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description:
-    "Kebijakan privasi platform Laci Digital. Pelajari bagaimana data Anda dikumpulkan, digunakan, dan dilindungi oleh PC IPNU IPPNU Kabupaten Magetan.",
+    "Cara Laci Digital menggunakan dan menyimpan data pengurus, anggota, dan peserta kegiatan, serta cara meminta akses, koreksi, atau penghapusan data.",
 };
 
 export default async function KebijakanPrivasiPage() {

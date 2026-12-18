@@ -2,98 +2,150 @@ package httpapi
 
 import (
 	"bytes"
+	_ "embed"
 	"html/template"
 	"time"
 )
 
-const emailLayout = `<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>{{.Title}}</title></head>
-<body style="font-family:Arial,sans-serif;line-height:1.6;color:#333;max-width:600px;margin:0 auto;padding:20px;background:#fff">
-<div style="display:none;max-height:0;overflow:hidden">{{.Preheader}}</div>
-<div style="background:{{.Color}};padding:30px;text-align:center;border-radius:10px 10px 0 0">
-<h1 style="color:#fff;margin:0;font-size:28px">Laci Digital</h1><p style="color:#f0f0f0;margin:10px 0 0">PC IPNU IPPNU Magetan</p></div>
-<div style="background:#fff;padding:30px;border:1px solid #e0e0e0;border-top:none;border-radius:0 0 10px 10px">
-<h2 style="color:{{.Color}};margin-top:0">{{.Heading}}</h2>{{.Body}}
-<div style="margin-top:40px;padding-top:20px;border-top:1px dashed #e5e7eb;text-align:center;color:#6b7280;font-size:12px">
-<p style="margin:0 0 5px 0">&copy; {{.Year}} <strong style="color:#15803d">Laci Digital</strong>. Semua hak dilindungi.</p>
-<p style="margin:0">PC IPNU IPPNU Magetan | Magetan, Jawa Timur, Indonesia</p></div></div></body></html>`
+const (
+	verificationTitle          = "Kode Verifikasi Email Anda"
+	verifiedTitle              = "Alamat Email Berhasil Diverifikasi"
+	pengajuanCreatedUserTitle  = "Pengajuan Berhasil Dikirim"
+	pengajuanCreatedAdminTitle = "Pengajuan Surat Baru dari PAC"
+	pengajuanAcceptedTitle     = "Pengajuan Surat Diterima"
+	pengajuanRejectedTitle     = "Pengajuan Surat Ditolak"
+)
 
-func renderEmail(title, preheader, heading, color, body string, data any) string {
-	var content bytes.Buffer
-	if err := template.Must(template.New("body").Parse(body)).Execute(&content, data); err != nil {
-		return ""
-	}
-	view := struct {
-		Title, Preheader, Heading, Color string
-		Body                             template.HTML
-		Year                             int
-	}{title, preheader, heading, color, template.HTML(content.String()), time.Now().Year()}
+//go:embed email.html
+var emailLayout string
+
+var emailTemplate = template.Must(template.New("email").Parse(emailLayout))
+
+type emailView struct {
+	Title, Preheader, Intro, Note         string
+	Name, OTP                             string
+	Submission                            *pengajuanEmailData
+	Status, StatusColor, StatusBackground string
+	Reason, Action                        string
+	Year                                  int
+}
+
+func renderEmail(view emailView) string {
+	view.Year = time.Now().Year()
 	var result bytes.Buffer
-	if err := template.Must(template.New("layout").Parse(emailLayout)).Execute(&result, view); err != nil {
+	if err := emailTemplate.Execute(&result, view); err != nil {
 		return ""
 	}
 	return result.String()
 }
 
 func verificationEmailHTML(name, otp string) string {
-	return renderEmail("Kode Verifikasi Email", "Kode verifikasi email Laci Digital Anda.", "Verifikasi Email Anda", "#15803d", `
-<p>Halo <strong>{{.Name}}</strong>,</p>
-<p>Terima kasih telah mendaftar di Laci Digital. Gunakan kode OTP di bawah ini untuk melengkapi proses verifikasi email Anda:</p>
-<div style="text-align:center;margin:40px 0"><div style="display:inline-block;background:#f0fdf4;border:2px dashed #15803d;padding:20px 40px;border-radius:12px">
-<span style="font-family:monospace;font-size:42px;font-weight:bold;color:#15803d;letter-spacing:10px">{{.OTP}}</span></div></div>
-<p style="color:#ef4444;font-size:14px;text-align:center"><strong>Penting:</strong> Kode ini hanya berlaku selama 5 menit.</p>
-<p style="color:#718096;font-size:14px">Jika Anda tidak merasa mendaftar di Laci Digital, harap abaikan email ini. Jangan berikan kode ini kepada siapapun.</p>`, struct{ Name, OTP string }{name, otp})
+	return renderEmail(emailView{
+		Title:     verificationTitle,
+		Preheader: "Kode ini berlaku selama 5 menit. Gunakan kode terbaru yang Anda terima.",
+		Name:      name,
+		Intro:     "Masukkan kode berikut di halaman verifikasi Laci Digital untuk mengonfirmasi alamat email Anda.",
+		OTP:       otp,
+		Note:      "Jangan bagikan kode ini kepada siapa pun, termasuk pengurus. Jika Anda tidak meminta kode, abaikan email ini.",
+	})
 }
 
-func verifiedSuccessEmailHTML(name string) string {
-	return renderEmail("Email Berhasil Diverifikasi", "Alamat email Anda berhasil diverifikasi dan menunggu aktivasi.", "Akun Berhasil Diverifikasi!", "#15803d", `
-<p>Halo <strong>{{.}}</strong>,</p><p>Selamat! Alamat email Anda telah berhasil diverifikasi.</p>
-<p>Akun Laci Digital Anda saat ini sedang menunggu aktivasi oleh <strong>Sekretaris Cabang</strong> PC IPNU IPPNU Magetan sebelum Anda dapat mulai mengelola berkas dan data organisasi secara penuh.</p>
-<p style="color:#666;font-size:14px;margin-top:30px">Jika Anda mengalami kendala saat menggunakan aplikasi, jangan ragu untuk menghubungi tim support kami.</p>`, name)
+func verifiedSuccessEmailHTML(name string, active bool) string {
+	view := emailView{
+		Title:     verifiedTitle,
+		Preheader: "Anda dapat menggunakan alamat email ini untuk masuk ke Laci Digital.",
+		Name:      name,
+		Intro:     "Akun Anda sudah aktif. Anda dapat menggunakan alamat email ini untuk masuk ke Laci Digital.",
+		Note:      "Jika Anda tidak melakukan verifikasi ini, segera hubungi pengelola Laci Digital.",
+	}
+	if !active {
+		view.Preheader = "Hubungi Sekretaris Cabang untuk aktivasi akun Anda."
+		view.Intro = "Sekretaris Cabang masih perlu mengaktifkan akun Anda sebelum Anda dapat masuk ke Laci Digital."
+		view.Note = "Untuk meminta aktivasi, hubungi Sekretaris Cabang. Sertakan nama PAC dan alamat email yang Anda daftarkan."
+	}
+	return renderEmail(view)
 }
 
 type pengajuanEmailData struct {
-	UserName, PACName, Number, Date, DetailURL, Status, Reason string
+	ID, PACName, Number, Date, DetailURL, Status, Reason string
+}
+
+func (data pengajuanEmailData) Rows() []struct{ Label, Value string } {
+	return []struct{ Label, Value string }{
+		{"PAC pengaju", data.PACName},
+		{"Nomor surat", data.Number},
+		{"Tanggal pengajuan", data.Date},
+	}
+}
+
+func pengajuanEmailDate(t time.Time) string {
+	return t.Format("2") + " " + indonesianMonthShort(t.Month()) + " " + t.Format("2006")
+}
+
+func (data pengajuanEmailData) subject(title string) string {
+	return title + " - " + data.Number + " - " + data.PACName
 }
 
 func pengajuanCreatedUserEmailHTML(data pengajuanEmailData) string {
-	return renderEmail("Pengajuan Berhasil", "Pengajuan PAC Anda berhasil dikirim.", "Pengajuan Telah Diterima", "#15803d", `
-<p>Halo <strong>{{.UserName}}</strong>,</p><p>Terima kasih telah melakukan pengajuan data untuk <strong>{{.PACName}}</strong> melalui sistem Laci Digital.</p>
-<div style="background:#f9fafb;padding:20px;border-radius:8px;margin:20px 0;border:1px solid #e5e7eb">
-<p style="margin:0;color:#6b7280">Ringkasan Pengajuan:</p><p><strong>PAC:</strong> {{.PACName}}</p><p><strong>Tanggal:</strong> {{.Date}}</p>
-<p><strong>Status:</strong> <span style="color:#d97706;font-weight:bold">Menunggu Verifikasi</span></p></div>
-<p>Tim admin PC IPNU IPPNU Magetan akan segera meninjau pengajuan Anda. Anda dapat memantau status pengajuan melalui dashboard.</p>
-<p style="text-align:center;margin:30px 0"><a href="{{.DetailURL}}" style="background:#15803d;color:#fff;padding:14px 30px;text-decoration:none;border-radius:8px;font-weight:bold">Lihat Detail Pengajuan</a></p>`, data)
+	return renderEmail(emailView{
+		Title:            pengajuanCreatedUserTitle,
+		Preheader:        "Surat Anda sudah tercatat dan menunggu pemeriksaan Sekretaris Cabang.",
+		Intro:            "Laci Digital telah mencatat pengajuan Anda. Sekretaris Cabang akan memeriksa surat dan lampirannya.",
+		Submission:       &data,
+		Status:           "Menunggu Verifikasi",
+		StatusColor:      "#92400e",
+		StatusBackground: "#fff2d9",
+		Note:             "Anda masih dapat mengedit pengajuan selama menunggu verifikasi. Kami akan mengirimkan hasil pemeriksaan melalui email.",
+		Action:           "Lihat Pengajuan",
+	})
 }
 
 func pengajuanCreatedAdminEmailHTML(data pengajuanEmailData) string {
-	return renderEmail("Notifikasi Pengajuan Baru", "Ada pengajuan PAC baru yang perlu ditinjau.", "Pengajuan Baru Perlu Ditinjau", "#1e293b", `
-<p>Halo Admin,</p><p>Sistem mendeteksi adanya pengajuan baru yang dikirimkan oleh user. Mohon segera lakukan tindak lanjut.</p>
-<div style="background:#f1f5f9;padding:20px;border-radius:8px;margin:20px 0;border:1px solid #e2e8f0">
-<p style="margin:0;color:#64748b">Informasi Pengajuan:</p><p><strong>Pengaju:</strong> {{.UserName}}</p>
-<p><strong>PAC:</strong> {{.PACName}}</p><p><strong>Tanggal:</strong> {{.Date}}</p></div>
-<p>Silakan masuk ke panel admin untuk meninjau berkas yang diajukan.</p>
-<p style="text-align:center;margin:30px 0"><a href="{{.DetailURL}}" style="background:#0f172a;color:#fff;padding:14px 30px;text-decoration:none;border-radius:8px;font-weight:bold">Tinjau Pengajuan Sekarang</a></p>`, data)
+	return renderEmail(emailView{
+		Title:            pengajuanCreatedAdminTitle,
+		Preheader:        "Ada surat baru yang perlu diperiksa oleh Sekretaris Cabang.",
+		Intro:            "Periksa kelengkapan surat dan lampiran, kerapian tata letak, serta kesesuaian isi surat dengan tujuan pengajuan.",
+		Submission:       &data,
+		Status:           "Menunggu Verifikasi",
+		StatusColor:      "#1e4e9b",
+		StatusBackground: "#eaf2ff",
+		Note:             "Jika pengajuan ditolak, tuliskan bagian yang perlu diperbaiki. PAC akan menerima alasan penolakan melalui email.",
+		Action:           "Tinjau Pengajuan",
+	})
+}
+
+func (data pengajuanEmailData) statusTitle() string {
+	switch data.Status {
+	case "DITERIMA":
+		return pengajuanAcceptedTitle
+	case "DITOLAK":
+		return pengajuanRejectedTitle
+	default:
+		return pengajuanCreatedUserTitle
+	}
 }
 
 func pengajuanStatusEmailHTML(data pengajuanEmailData) string {
-	accepted := data.Status == "DITERIMA"
-	color, label := "#ef4444", "Ditolak"
-	if accepted {
-		color, label = "#15803d", "Diterima"
+	view := emailView{
+		Title:      data.statusTitle(),
+		Submission: &data,
+		Action:     "Lihat Pengajuan",
 	}
-	message := "Silakan lakukan revisi sesuai alasan di atas dan ajukan kembali jika diperlukan. Jika ada pertanyaan, silakan hubungi Sekretaris Cabang."
-	if accepted {
-		message = "Terima kasih atas kerja samanya. Pengajuan Anda telah resmi tercatat di sistem."
+	switch data.Status {
+	case "DITERIMA":
+		view.Preheader = "Surat Anda telah memenuhi ketentuan administrasi Cabang."
+		view.Intro = "Sekretaris Cabang telah memeriksa dan menerima pengajuan Anda. Surat dan lampirannya telah memenuhi ketentuan administrasi."
+		view.Status = "Diterima"
+		view.StatusColor, view.StatusBackground = "#07633b", "#e2f6ea"
+	case "DITOLAK":
+		view.Preheader = "Periksa catatan Sekretaris Cabang sebelum mengajukan kembali."
+		view.Intro = "Sekretaris Cabang telah memeriksa pengajuan Anda. Surat atau lampirannya belum memenuhi ketentuan administrasi."
+		view.Status = "Ditolak"
+		view.StatusColor, view.StatusBackground = "#a52828", "#ffeded"
+		view.Reason = data.Reason
+		view.Note = "Perbaiki berkas sesuai catatan Cabang. Untuk mengirim versi terbaru, buka menu Pengajuan Berkas dan pilih Buat Pengajuan."
+	default:
+		return pengajuanCreatedUserEmailHTML(data)
 	}
-	return renderEmail("Update Status Pengajuan", "Status pengajuan PAC Anda telah diperbarui.", "Pengajuan Anda Telah "+label, color, `
-<p>Halo <strong>{{.UserName}}</strong>,</p>
-<p>Kami ingin menginformasikan bahwa pengajuan PAC Anda untuk <strong>{{.PACName}}</strong> telah selesai ditinjau oleh Sekretaris Cabang.</p>
-<div style="background:#f9fafb;padding:20px;border-radius:8px;margin:20px 0;border:1px solid #e5e7eb">
-<p style="margin:0;color:#6b7280">Informasi Pengajuan:</p><p><strong>PAC:</strong> {{.PACName}}</p>
-<p><strong>Status:</strong> {{.StatusLabel}}</p>{{if .Reason}}<p><strong>Alasan Penolakan:</strong> {{.Reason}}</p>{{end}}</div>
-<p>{{.Message}}</p><p style="text-align:center;margin:30px 0"><a href="{{.DetailURL}}" style="background:{{.Color}};color:#fff;padding:14px 30px;text-decoration:none;border-radius:8px;font-weight:bold">Lihat Detail Di Dashboard</a></p>`, struct {
-		pengajuanEmailData
-		StatusLabel, Message, Color string
-	}{data, label, message, color})
+	return renderEmail(view)
 }

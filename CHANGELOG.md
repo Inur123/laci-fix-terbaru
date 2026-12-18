@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v2.3.0] - 2026-12-18
+
+### Added
+- Halaman utama menampilkan 18 model 3D interaktif dengan Three.js. Pengguna dapat memutar model utama dan menjeda animasi. Perangkat tanpa WebGL menampilkan ilustrasi statis.
+- Daftar isi FAQ, Ketentuan Penggunaan, dan Kebijakan Privasi menandai bagian yang sedang dibaca tanpa menambahkan fragmen ke URL.
+- Pengujian otomatis mencakup gerakan model 3D, tampilan status kesalahan, dan isi email sesuai status akun serta pengajuan.
+
+### Changed
+- Halaman utama memuat sesi dan statistik secara paralel. Animasi mengikuti preferensi pengurangan gerak dan mengurangi beban saat pengguna menggulir layar.
+- Halaman pendaftaran menjelaskan tahapan pembuatan akun, verifikasi email, dan aktivasi oleh Sekretaris Cabang.
+- FAQ, Ketentuan Penggunaan, dan Kebijakan Privasi mengikuti alur kerja PAC dan Cabang. Alamat kontak publik berubah menjadi `kontak@pelajarnumagetan.or.id`.
+- Enam template email menggunakan tata letak responsif dan logo PNG yang dimuat dari situs. Email pengajuan menampilkan nama PAC, nomor surat, tanggal, status, dan tautan detail.
+- Halaman kesalahan menampilkan ikon, pesan, dan tindakan sesuai kondisi. Indikator pemuatan umum pada halaman publik dan autentikasi dihapus.
+
+### Fixed
+- Enam kolom OTP tetap terlihat pada layar HP dan tablet.
+- Konfirmasi awal untuk PAC berjudul “Pengajuan Berhasil Dikirim” dengan status “Menunggu Verifikasi”. Keputusan Cabang disampaikan terpisah beserta alasan jika pengajuan ditolak.
+- Email konfirmasi verifikasi hanya meminta aktivasi jika akun belum aktif.
+- Footer halaman kesalahan tetap di bawah layar saat konten pendek.
+
+---
+
 ## [v2.2.0] - 2026-11-24
 
 ### Added

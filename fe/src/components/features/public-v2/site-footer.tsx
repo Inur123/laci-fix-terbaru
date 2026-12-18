@@ -9,6 +9,7 @@ import {
   scrollToHomeSection,
   type SectionId,
 } from "@/components/features/public-v2/site-header"
+import { CONTACT_EMAIL } from "@/lib/contact"
 
 export function SiteFooter() {
   const pathname = usePathname()
@@ -233,10 +234,10 @@ export function SiteFooter() {
               <li className="flex items-center gap-2.5">
                 <Mail className="size-4 shrink-0 fill-white text-[#041518] sm:size-3.5" />
                 <a
-                  href="mailto:lacipelajarnumagetan@gmail.com"
+                  href={`mailto:${CONTACT_EMAIL}`}
                   className="break-all transition-colors hover:text-white sm:break-normal"
                 >
-                  lacipelajarnumagetan@gmail.com
+                  {CONTACT_EMAIL}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">

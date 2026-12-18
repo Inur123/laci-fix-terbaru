@@ -1,32 +1,19 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import Link from "next/link"
 import {
   ArrowRight,
   BarChart3,
-  Bell,
-  Calendar,
-  Check,
-  ChevronDown,
   ChevronRight,
   Download,
-  FileCheck2,
-  FileSpreadsheet,
   FileText,
   FolderOpen,
-  Image as ImageIcon,
-  LayoutDashboard,
-  Mail,
   MessageSquare,
+  Move3d,
   Play,
-  QrCode,
-  Send,
-  Settings,
   ShieldCheck,
   Sparkles,
-  UserCheck,
   Users,
   Zap,
 } from "lucide-react"
@@ -39,94 +26,97 @@ import {
   scrollToHomeSection,
 } from "@/components/features/public-v2/site-header"
 import { Button } from "@/components/ui/button"
+import type { IsoModelKind } from "./three-iso-models"
+import { ThreeIsoViewport, useThreeStage } from "./three-scissor-stage"
 
 interface FeatureItem {
   title: string
   description: string
-  icon: React.ComponentType<{ className?: string }>
-  iconBg: string
-  iconColor: string
+  model: IsoModelKind
+  accentHex: string
+  stageBg: string
 }
+
 const features: FeatureItem[] = [
   {
     title: "Periode Kepengurusan",
     description:
       "Switch cepat, filter otomatis, dan pengingat perubahan periode.",
-    icon: Calendar,
-    iconBg: "bg-[#e6f7ed]",
-    iconColor: "text-[#0a8744]",
+    model: "calendar-flip",
+    accentHex: "#0a8744",
+    stageBg: "from-[#f3fbf6] to-white",
   },
   {
     title: "Data Anggota",
     description:
       "Kelola data anggota lengkap: foto, NIA, info pribadi, filter per periode.",
-    icon: Users,
-    iconBg: "bg-[#f3e8ff]",
-    iconColor: "text-[#7c3aed]",
+    model: "member-cards",
+    accentHex: "#7c3aed",
+    stageBg: "from-[#faf5ff] to-white",
   },
   {
     title: "Arsip Berkas Digital",
     description:
       "Enkripsi, search, pagination, dan export Excel (format Indonesia).",
-    icon: FolderOpen,
-    iconBg: "bg-[#ffedd5]",
-    iconColor: "text-[#ea580c]",
+    model: "vault-lockers",
+    accentHex: "#ea580c",
+    stageBg: "from-[#fff7ed] to-white",
   },
   {
     title: "Arsip Surat Digital",
     description:
       "Surat masuk/keluar: filter jenis, search, dan pencarian nomor surat.",
-    icon: Mail,
-    iconBg: "bg-[#e0f2fe]",
-    iconColor: "text-[#0284c7]",
+    model: "mail-envelope",
+    accentHex: "#0284c7",
+    stageBg: "from-[#f0f9ff] to-white",
   },
   {
     title: "Pengajuan Surat",
     description:
       "Status pending/diterima/ditolak dan notifikasi otomatis.",
-    icon: Send,
-    iconBg: "bg-[#f3e8ff]",
-    iconColor: "text-[#7c3aed]",
+    model: "paper-plane",
+    accentHex: "#7c3aed",
+    stageBg: "from-[#faf5ff] to-white",
   },
   {
     title: "Manajemen User PAC",
     description:
       "Approve akses, verifikasi email, dan monitoring aktivasi akun.",
-    icon: UserCheck,
-    iconBg: "bg-[#ffedd5]",
-    iconColor: "text-[#ea580c]",
+    model: "pac-nodes",
+    accentHex: "#ea580c",
+    stageBg: "from-[#fff7ed] to-white",
   },
   {
     title: "Kalender Kegiatan",
     description:
       "Jadwal cabang lengkap: waktu, tempat, dan deskripsi kegiatan.",
-    icon: Calendar,
-    iconBg: "bg-[#ffe4e6]",
-    iconColor: "text-[#e11d48]",
+    model: "agenda-blocks",
+    accentHex: "#e11d48",
+    stageBg: "from-[#fff1f2] to-white",
   },
   {
     title: "Dashboard & Export",
     description:
       "Statistik real-time & export Excel format tanggal Indonesia.",
-    icon: QrCode,
-    iconBg: "bg-[#e6f7ed]",
-    iconColor: "text-[#0a8744]",
+    model: "chart-bars",
+    accentHex: "#0a8744",
+    stageBg: "from-[#f3fbf6] to-white",
   },
   {
     title: "Keamanan Data",
     description:
       "Role-based access, verifikasi email, dan autentikasi berlapis.",
-    icon: ShieldCheck,
-    iconBg: "bg-[#e0f2fe]",
-    iconColor: "text-[#0284c7]",
+    model: "padlock",
+    accentHex: "#0284c7",
+    stageBg: "from-[#f0f9ff] to-white",
   },
   {
     title: "Presensi Digital",
     description:
       "Sistem presensi QR Code real-time yang terintegrasi dengan agenda kegiatan.",
-    icon: QrCode,
-    iconBg: "bg-[#e6f7ed]",
-    iconColor: "text-[#0a8744]",
+    model: "qr-scanner",
+    accentHex: "#0a8744",
+    stageBg: "from-[#f3fbf6] to-white",
   },
 ]
 
@@ -134,9 +124,9 @@ interface ResourceItem {
   title: string
   description: string
   href: string
-  icon: React.ComponentType<{ className?: string }>
+  model: IsoModelKind
+  accentHex: string
   iconBg: string
-  iconColor: string
 }
 
 const resources: ResourceItem[] = [
@@ -145,54 +135,54 @@ const resources: ResourceItem[] = [
     description:
       "Template surat terbaru sesuai standar PC IPNU IPPNU Magetan.",
     href: "https://drive.google.com/drive/folders/1r-4OOy_5UcDDn6glvgz7NPrr6n5uxbSP",
-    icon: FileText,
-    iconBg: "bg-[#e8f2ff]",
-    iconColor: "text-[#1d4ed8]",
+    model: "res-surat",
+    accentHex: "#1d4ed8",
+    iconBg: "bg-[#f0f7ff] border-[#dbeafe]",
   },
   {
     title: "Administrasi Makesta",
     description:
       "Format administrasi lengkap untuk Masa Kesetiaan Anggota (MAKESTA).",
     href: "https://drive.google.com/drive/folders/1e4__zQjlCTHsT_oIyrxlEeBDLUKm6KP7",
-    icon: FileText,
-    iconBg: "bg-[#e6f7ed]",
-    iconColor: "text-[#0a8744]",
+    model: "res-makesta",
+    accentHex: "#0a8744",
+    iconBg: "bg-[#eefaf3] border-[#d1fae5]",
   },
   {
     title: "Logo Resmi",
     description:
       "Logo IPNU, IPPNU, dan PC Magetan berbagai format.",
     href: "https://drive.google.com/drive/folders/1cOwGh9FtPg62mDD61b7P097y-FWK-CTz",
-    icon: ImageIcon,
-    iconBg: "bg-[#e8f2ff]",
-    iconColor: "text-[#1d4ed8]",
+    model: "res-logo",
+    accentHex: "#1d4ed8",
+    iconBg: "bg-[#f0f7ff] border-[#dbeafe]",
   },
   {
     title: "Peraturan IPNU IPPNU",
     description:
       "Peraturan organisasi, AD/ART, dan pedoman pelaksanaan terbaru.",
     href: "https://drive.google.com/drive/folders/1uJuqz-Y8CD5RT0cwVNn1V2Db6rI_3FHj",
-    icon: FileCheck2,
-    iconBg: "bg-[#ffe8e8]",
-    iconColor: "text-[#dc2626]",
+    model: "res-peraturan",
+    accentHex: "#dc2626",
+    iconBg: "bg-[#fff2f2] border-[#fee2e2]",
   },
   {
     title: "Format Pengajuan SP",
     description:
       "Template pengajuan Surat Pengantar dari PAC ke PC Magetan.",
     href: "https://drive.google.com/drive/folders/1l9Nb5O7hTyKVmuSgG8k13QmiHfBcLGRo",
-    icon: FileText,
-    iconBg: "bg-[#f3e8ff]",
-    iconColor: "text-[#7c3aed]",
+    model: "res-sp",
+    accentHex: "#7c3aed",
+    iconBg: "bg-[#f8f2ff] border-[#ede9fe]",
   },
   {
     title: "Perlengkapan Lakmud",
     description:
       "Daftar dan template perlengkapan untuk Latihan Kader Muda (LAKMUD).",
     href: "https://drive.google.com/drive/u/0/folders/1FtsEWTe32t-p1aZI0MV6M5djwfClh468",
-    icon: FileSpreadsheet,
-    iconBg: "bg-[#e8f2ff]",
-    iconColor: "text-[#1d4ed8]",
+    model: "res-lakmud",
+    accentHex: "#1d4ed8",
+    iconBg: "bg-[#f0f7ff] border-[#dbeafe]",
   },
 ]
 
@@ -212,6 +202,8 @@ interface HomeClientProps {
 
 export default function HomeClient({ session, stats }: HomeClientProps) {
   const [currentStats, setCurrentStats] = React.useState(stats)
+  const stage = useThreeStage()
+
   const numberFormatter = React.useMemo(
     () => new Intl.NumberFormat("id-ID"),
     []
@@ -237,7 +229,7 @@ export default function HomeClient({ session, stats }: HomeClientProps) {
   const isAuthenticated = Boolean(session?.user)
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-white">
+    <div ref={stage.root} className="flex min-h-screen flex-col overflow-x-clip bg-white">
       <div className="relative overflow-clip bg-gradient-to-br from-[#e3f6eb] via-[#f3fbf6] to-[#dff4e7]">
         <svg
           aria-hidden="true"
@@ -255,7 +247,7 @@ export default function HomeClient({ session, stats }: HomeClientProps) {
           <path
             d="M980 -40 L 1480 -40 L 1480 680 L 1160 680 Z"
             fill="#d2eedd"
-            opacity="0.55"
+            opacity="0.45"
             className="hidden lg:block"
           />
           <path
@@ -273,7 +265,7 @@ export default function HomeClient({ session, stats }: HomeClientProps) {
 
         <section
           id="home"
-          className="relative scroll-mt-24 pt-4 pb-12 sm:pt-10 sm:pb-24 lg:pb-32"
+          className="relative scroll-mt-24 pt-4 pb-12 sm:pt-10 sm:pb-20 lg:pb-28"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-6">
@@ -371,195 +363,75 @@ export default function HomeClient({ session, stats }: HomeClientProps) {
                 </div>
               </div>
 
-              <div className="relative min-w-0 lg:col-span-6">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 48 48"
-                  className="pointer-events-none absolute -top-7 -right-4 hidden size-11 text-[#0a8744] sm:block"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                >
-                  <line x1="12" y1="20" x2="18" y2="6" />
-                  <line x1="23" y1="26" x2="36" y2="13" />
-                  <line x1="28" y1="36" x2="43" y2="31" />
-                </svg>
+              <div data-iso-card className="relative min-w-0 lg:col-span-6">
+                <div className="relative rounded-[28px] border border-white/90 bg-white/70 p-2.5 shadow-[0_20px_50px_-18px_rgba(6,36,23,0.12)] backdrop-blur-md sm:p-3.5">
+                  {stage.available && (
+                    <button
+                      type="button"
+                      onClick={stage.toggle}
+                      aria-label={stage.paused ? "Putar animasi 3D" : "Jeda animasi 3D"}
+                      title={stage.paused ? "Putar animasi 3D" : "Jeda animasi 3D"}
+                      className="absolute top-5 right-5 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#bce8ce] bg-white/90 px-3 py-1 text-[10.5px] font-bold text-[#0a8744] shadow-xs backdrop-blur-sm after:absolute after:-inset-y-2.5 after:inset-x-0 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-700 active:bg-emerald-100"
+                    >
+                      {stage.paused ? <Play className="size-3.5" /> : <Move3d className="size-3.5" />}
+                      <span>{stage.paused ? "Putar 3D" : "Interaktif 3D"}</span>
+                    </button>
+                  )}
 
-                <div className="rounded-[24px] border-4 border-[#e8f6ee] bg-white p-2 shadow-[0_20px_50px_-15px_rgba(6,36,23,0.15)] transition-transform duration-500 sm:rounded-[28px] sm:border-[6px] sm:p-3 lg:[transform:perspective(1100px)_rotateY(-9deg)_rotateX(3deg)_rotateZ(1.5deg)] lg:hover:[transform:perspective(1100px)_rotateY(0deg)_rotateX(0deg)_rotateZ(0deg)]">
-                  <div className="grid grid-cols-12 overflow-hidden rounded-2xl border border-slate-100 bg-[#fbfdfc]">
-                    <div className="hidden flex-col justify-between border-r border-slate-100 bg-white p-3 sm:col-span-3 sm:flex">
-                      <div className="space-y-3.5">
-                        <div className="flex items-center gap-2 px-1">
-                          <Image
-                            src="/images/logo-laci.webp"
-                            alt="Laci Digital"
-                            width={23}
-                            height={20}
-                            className="h-4 w-auto object-contain"
-                          />
-                          <span className="text-[11px] font-extrabold text-[#091526] whitespace-nowrap">
-                            Laci Digital
+                  <div className="relative overflow-hidden rounded-[22px] border border-slate-100/90 bg-[radial-gradient(circle_at_50%_45%,#ffffff_0%,#f5fcf8_72%,#ebf8f0_100%)]">
+                    <ThreeIsoViewport
+                      model="hero-hub"
+                      accentHex="#0a8744"
+                      interactiveDrag={stage.available}
+                      ariaLabel="Visualisasi 3D Isometrik Ekosistem Laci Digital PC IPNU IPPNU Magetan"
+                      className="mx-auto h-[300px] w-full max-w-[540px] sm:h-[360px] lg:h-[390px]"
+                    />
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:mt-3">
+                    <div className="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-white px-3 py-2.5 shadow-2xs sm:px-3.5">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#eef4ff] text-[#2563eb] sm:size-9">
+                        <Users className="size-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[10px] font-semibold text-slate-500">
+                          Anggota Terdaftar
+                        </p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <span className="text-base font-extrabold text-[#091526] sm:text-lg leading-none">
+                            {numberFormatter.format(
+                              currentStats.anggotaTerdaftar
+                            )}
                           </span>
-                        </div>
-
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2 rounded-xl bg-[#e3f6eb] px-2.5 py-2 text-[10.5px] font-bold text-[#0a8744]">
-                            <span className="flex size-4 shrink-0 items-center justify-center rounded-md bg-[#0a8744] text-white">
-                              <LayoutDashboard className="size-2.5" />
-                            </span>
-                            <span>Dashboard</span>
-                          </div>
-                          {[
-                            { label: "Anggota", icon: Users },
-                            { label: "Surat", icon: Mail },
-                            { label: "Arsip Berkas", icon: FolderOpen },
-                            { label: "Kegiatan", icon: Calendar },
-                            { label: "Laporan", icon: FileSpreadsheet },
-                            { label: "Pengaturan", icon: Settings },
-                          ].map((m) => {
-                            const MIcon = m.icon
-                            return (
-                              <div
-                                key={m.label}
-                                className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[10px] font-medium text-slate-500 whitespace-nowrap"
-                              >
-                                <MIcon className="size-3.5 shrink-0 text-slate-500" />
-                                <span>{m.label}</span>
-                              </div>
-                            )
-                          })}
+                          <span className="inline-flex items-center rounded-full bg-[#e3f6eb] px-1.5 py-0.5 text-[9px] font-bold text-[#0a8744] leading-none">
+                            Data langsung
+                          </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="col-span-12 min-w-0 space-y-2.5 p-3 sm:col-span-9 sm:p-4">
-                      <div className="flex items-center justify-between rounded-xl bg-white px-2.5 py-1.5">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#e3f6eb] text-[#0a8744]">
-                            <ShieldCheck className="size-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-extrabold text-[#091526] leading-none">
-                              PC IPNU IPPNU
-                            </p>
-                            <p className="mt-0.5 truncate text-[10px] text-slate-500 leading-none">
-                              Kabupaten Magetan
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                          <Bell className="size-3.5 text-slate-500" />
-                          <div className="flex items-center gap-1.5">
-                            <span className="flex size-6 items-center justify-center rounded-full bg-[#0a8744] text-[9px] font-bold text-white">
-                              AD
-                            </span>
-                            <span className="text-[10.5px] font-semibold text-slate-700">
-                              Admin
-                            </span>
-                            <ChevronDown className="size-3 text-slate-500" />
-                          </div>
-                        </div>
+                    <div className="flex items-center gap-2.5 rounded-2xl border border-slate-100 bg-white px-3 py-2.5 shadow-2xs sm:px-3.5">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#fff3e6] text-[#ea580c] sm:size-9">
+                        <FileText className="size-4" />
                       </div>
-
-                      {/* Statistik menggunakan data backend halaman publik. */}
-                      <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-                        <div className="rounded-2xl border border-slate-100 bg-white p-2.5 shadow-2xs sm:p-3">
-                          <div className="flex items-start gap-2 sm:gap-2.5">
-                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#eef4ff] text-[#2563eb] sm:size-9">
-                              <Users className="size-4" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[10px] leading-tight font-semibold text-slate-600">
-                                Anggota Terdaftar
-                              </p>
-                              <div className="mt-1 flex flex-wrap items-center gap-1 sm:mt-0.5 sm:gap-1.5">
-                                <span className="text-lg font-extrabold text-[#091526] sm:text-xl leading-none">
-                                  {numberFormatter.format(
-                                    currentStats.anggotaTerdaftar
-                                  )}
-                                </span>
-                                <span className="inline-flex shrink-0 items-center rounded-full bg-[#e3f6eb] px-1.5 py-0.5 text-[9px] font-bold text-[#0a8744] whitespace-nowrap leading-none">
-                                  Data langsung
-                                </span>
-                              </div>
-                              <p className="mt-1 text-[9px] text-slate-500 leading-none">
-                                Periode ini
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-slate-100 bg-white p-2.5 shadow-2xs sm:p-3">
-                          <div className="flex items-start gap-2 sm:gap-2.5">
-                            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#fff3e6] text-[#ea580c] sm:size-9">
-                              <FileText className="size-4" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[10px] leading-tight font-semibold text-slate-600">
-                                Surat Diproses
-                              </p>
-                              <div className="mt-1 flex flex-wrap items-center gap-1 sm:mt-0.5 sm:gap-1.5">
-                                <span className="text-lg font-extrabold text-[#091526] sm:text-xl leading-none">
-                                  {numberFormatter.format(
-                                    currentStats.suratDiproses
-                                  )}
-                                </span>
-                                <span className="inline-flex shrink-0 items-center rounded-full bg-[#e3f6eb] px-1.5 py-0.5 text-[9px] font-bold text-[#0a8744] whitespace-nowrap leading-none">
-                                  Data langsung
-                                </span>
-                              </div>
-                              <p className="mt-1 text-[9px] text-slate-500 leading-none">
-                                Real-time
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="rounded-2xl border border-slate-100 bg-white p-2.5 shadow-2xs sm:p-3">
-                        <p className="mb-2 text-[10.5px] font-extrabold text-[#091526]">
-                          Status Layanan
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[10px] font-semibold text-slate-500">
+                          Surat Diproses
                         </p>
-                        <div className="flex flex-wrap items-center gap-1.5 sm:flex-nowrap">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f4f7f9] px-2.5 py-1 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
-                            <span className="size-1.5 rounded-full bg-[#0a8744]" />
-                            Arsip Digital
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                          <span className="text-base font-extrabold text-[#091526] sm:text-lg leading-none">
+                            {numberFormatter.format(currentStats.suratDiproses)}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f4f7f9] px-2.5 py-1 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
-                            <span className="size-1.5 rounded-full bg-[#0d9488]" />
-                            Pengajuan Surat
+                          <span className="inline-flex items-center rounded-full bg-[#e3f6eb] px-1.5 py-0.5 text-[9px] font-bold text-[#0a8744] leading-none">
+                            Real-time
                           </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f4f7f9] px-2.5 py-1 text-[9.5px] font-semibold text-slate-700 whitespace-nowrap">
-                            <span className="size-1.5 rounded-full bg-[#f59e0b]" />
-                            Dashboard &amp; Export
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Ringkasan sengaja tidak menampilkan angka atau tren contoh. */}
-                      <div className="rounded-2xl border border-slate-100 bg-white p-2.5 shadow-2xs sm:p-3">
-                        <div className="flex min-h-20 items-center gap-3 rounded-xl bg-[#f8fbf9] px-3 py-2.5">
-                          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#e3f6eb] text-[#0a8744]">
-                            <BarChart3 className="size-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[10.5px] font-extrabold text-[#091526]">
-                              Data sistem terhubung
-                            </p>
-                            <p className="mt-1 text-[9.5px] leading-relaxed text-slate-500">
-                              Ringkasan anggota dan surat diperbarui dari data
-                              Laci Digital.
-                            </p>
-                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-[0_12px_30px_rgba(6,36,23,0.08)] sm:absolute sm:-right-4 sm:-bottom-6 sm:mt-0 sm:max-w-[240px] sm:-rotate-2 sm:gap-3.5 sm:py-3.5 sm:shadow-[0_15px_35px_rgba(6,36,23,0.10)]">
+                <div className="mt-3 flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-[0_12px_30px_rgba(6,36,23,0.08)] sm:ml-auto sm:mt-3.5 sm:max-w-[275px] sm:-rotate-1 sm:gap-3.5 sm:py-3 sm:shadow-[0_15px_35px_rgba(6,36,23,0.10)]">
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#e3f6eb] text-[#0a8744] sm:size-10">
                     <BarChart3 className="size-4 sm:size-5" />
                   </div>
@@ -593,41 +465,49 @@ export default function HomeClient({ session, stats }: HomeClientProps) {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
               {features.map((item, index) => {
-                const Icon = item.icon
                 const startsCenteredLastPair =
                   features.length % 4 === 2 && index === features.length - 2
+
                 return (
                   <div
                     key={item.title}
+                    data-iso-card
                     className={cn(
-                      "group rounded-[20px] border border-slate-100 bg-white p-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[0_12px_30px_rgba(10,135,68,0.07)] sm:rounded-[22px] sm:p-6",
+                      "group flex flex-col overflow-hidden rounded-[22px] border border-slate-200/75 bg-white shadow-[0_4px_20px_rgba(0,0,0,0.025)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/90 hover:shadow-[0_14px_34px_rgba(10,135,68,0.09)]",
                       startsCenteredLastPair && "lg:col-start-2"
                     )}
                   >
-                    <div className="flex items-center justify-between">
-                      <div
-                        className={cn(
-                          "flex size-10 items-center justify-center rounded-xl sm:size-12 sm:rounded-2xl",
-                          item.iconBg,
-                          item.iconColor
-                        )}
-                      >
-                        <Icon className="size-5" />
-                      </div>
-
-                      <span className="flex size-7 items-center justify-center rounded-full border border-slate-200/70 bg-white text-slate-500 transition-colors group-hover:border-emerald-200 group-hover:bg-[#e6f7ed] group-hover:text-[#0a8744] sm:size-8">
-                        <ChevronRight className="size-3.5 sm:size-4" />
-                      </span>
+                    <div
+                      className={cn(
+                        "relative border-b border-slate-100 bg-gradient-to-b",
+                        item.stageBg
+                      )}
+                    >
+                      <ThreeIsoViewport
+                        model={item.model}
+                        accentHex={item.accentHex}
+                        ariaLabel={`Ilustrasi 3D ${item.title}`}
+                        className="mx-auto h-[138px] w-[166px] max-w-full sm:h-[152px] sm:w-[182px]"
+                      />
                     </div>
 
-                    <h3 className="mt-3.5 text-sm font-extrabold text-[#091526] sm:mt-5 sm:text-[15px]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500 sm:mt-1.5">
-                      {item.description}
-                    </p>
+                    <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm font-extrabold text-[#091526] sm:text-[15px]">
+                            {item.title}
+                          </h3>
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-slate-200/70 bg-white text-slate-400 transition-colors group-hover:border-emerald-200 group-hover:bg-[#e6f7ed] group-hover:text-[#0a8744]">
+                            <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 )
               })}
@@ -685,20 +565,24 @@ export default function HomeClient({ session, stats }: HomeClientProps) {
 
             <div className="grid grid-cols-1 gap-3.5 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
               {resources.map((item) => {
-                const Icon = item.icon
                 return (
                   <div
                     key={item.title}
-                    className="group flex items-start gap-3.5 rounded-[20px] border border-slate-100 bg-white p-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[0_12px_30px_rgba(10,135,68,0.07)] sm:gap-4 sm:rounded-[22px] sm:p-6"
+                    data-iso-card
+                    className="group flex items-start gap-3.5 rounded-[20px] border border-slate-200/70 bg-white p-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-[0_12px_30px_rgba(10,135,68,0.08)] sm:gap-4 sm:rounded-[22px] sm:p-5"
                   >
                     <div
                       className={cn(
-                        "flex size-11 shrink-0 items-center justify-center rounded-xl sm:size-12 sm:rounded-2xl",
-                        item.iconBg,
-                        item.iconColor
+                        "shrink-0 overflow-hidden rounded-2xl border",
+                        item.iconBg
                       )}
                     >
-                      <Icon className="size-5" />
+                      <ThreeIsoViewport
+                        model={item.model}
+                        accentHex={item.accentHex}
+                        ariaLabel={`Ikon 3D ${item.title}`}
+                        className="size-[70px] sm:size-[78px]"
+                      />
                     </div>
 
                     <div className="min-w-0 flex-1">
@@ -723,7 +607,10 @@ export default function HomeClient({ session, stats }: HomeClientProps) {
               })}
             </div>
 
-            <div className="relative mt-8 overflow-clip rounded-[22px] border border-[#bce8ce] bg-gradient-to-r from-[#d4f3e0] via-[#e9f9ef] to-[#ccf0db] p-5 shadow-[0_8px_30px_rgba(10,135,68,0.06)] sm:mt-10 sm:rounded-[26px] sm:px-10 sm:py-7">
+            <div
+              data-iso-card
+              className="relative mt-8 overflow-clip rounded-[22px] border border-[#bce8ce] bg-gradient-to-r from-[#d4f3e0] via-[#e9f9ef] to-[#ccf0db] p-5 shadow-[0_8px_30px_rgba(10,135,68,0.06)] sm:mt-10 sm:rounded-[26px] sm:px-10 sm:py-7"
+            >
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-12 -left-10 size-48 rounded-full bg-[#bce8ce]/45 sm:size-56"
@@ -738,21 +625,14 @@ export default function HomeClient({ session, stats }: HomeClientProps) {
               />
 
               <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center sm:gap-6">
-                <div className="flex items-center gap-4 sm:gap-8">
-                  <div className="relative flex h-16 w-20 shrink-0 items-center justify-center sm:h-20 sm:w-24">
-                    <div className="absolute top-1 left-1 h-13 w-11 -rotate-12 rounded-xl bg-gradient-to-br from-[#16a34a] to-[#0a8744] shadow-md sm:h-16 sm:w-14">
-                      <div className="-mt-1.5 ml-2 h-2 w-5 rounded-t-md bg-[#15803d] sm:h-2.5 sm:w-6" />
-                    </div>
-                    <div className="relative z-10 flex h-13 w-11 -rotate-3 flex-col justify-center gap-1 rounded-xl border border-slate-100 bg-white p-2 shadow-md sm:h-16 sm:w-13 sm:gap-1.5 sm:p-2.5">
-                      <span className="h-1 w-3.5 rounded-full bg-[#16a34a] sm:h-1.5 sm:w-4" />
-                      <span className="h-1 w-5 rounded-full bg-[#22c55e] sm:h-1.5 sm:w-7" />
-                      <span className="mt-0.5 h-1 w-6 rounded-full bg-slate-200 sm:w-8" />
-                      <span className="h-1 w-5 rounded-full bg-slate-200 sm:w-7" />
-                      <span className="h-1 w-4 rounded-full bg-slate-200 sm:w-6" />
-                    </div>
-                    <div className="absolute right-0 bottom-0.5 z-20 flex size-7 rotate-6 items-center justify-center rounded-xl border-2 border-[#bbf7d0] bg-gradient-to-br from-[#22c55e] to-[#0a8744] text-white shadow-lg sm:bottom-1 sm:size-9">
-                      <Check className="size-4 stroke-[3] sm:size-5" />
-                    </div>
+                <div className="flex items-center gap-4 sm:gap-7">
+                  <div className="shrink-0">
+                    <ThreeIsoViewport
+                      model="support-folder"
+                      accentHex="#0a8744"
+                      ariaLabel="Ilustrasi 3D Folder Bantuan"
+                      className="h-20 w-24 sm:h-24 sm:w-28"
+                    />
                   </div>
 
                   <div className="min-w-0">

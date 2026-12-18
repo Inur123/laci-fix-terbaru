@@ -1,152 +1,125 @@
-import { ShieldCheck } from "lucide-react";
-
 import { LegalPageShell } from "@/components/features/public-v2/legal-page-shell";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 const sections = [
   {
     title: "1. Tentang Kebijakan Ini",
-    content: `Kebijakan Privasi ini menjelaskan data yang diproses oleh Laci Digital, tujuan pemrosesan, pihak yang dapat mengaksesnya, serta pilihan yang tersedia bagi pengguna.
+    content: `PC IPNU IPPNU Kabupaten Magetan mengelola Laci Digital. Kami menggunakan data pribadi untuk menjalankan administrasi Cabang dan Pimpinan Anak Cabang (PAC).
 
-Laci Digital dikelola untuk kebutuhan administrasi PC IPNU IPPNU Kabupaten Magetan. Kebijakan ini berlaku bagi Sekretaris Cabang, Sekretaris PAC, anggota yang datanya dicatat, dan peserta yang mengisi presensi publik.`,
+Kebijakan ini mencakup pengurus Cabang dan PAC, anggota yang datanya dicatat oleh pengurus, serta peserta yang mengisi presensi. Anda tetap dapat mengajukan pertanyaan tentang data Anda meskipun tidak memiliki akun.`,
   },
   {
     title: "2. Data Akun",
-    content: `Saat akun dibuat atau diperbarui, sistem dapat memproses:
+    content: `Saat Anda mendaftar, kami menggunakan nama pimpinan, alamat email, dan kata sandi untuk membuat akun. Sistem menyimpan kata sandi dalam bentuk hash. Data akun juga mencakup peran, status aktivasi, verifikasi email, periode aktif, dan foto profil jika tersedia.
 
-• nama lengkap;
-• alamat email;
-• password dalam bentuk hash, bukan teks asli;
-• peran dan status akun;
-• foto profil;
-• identitas organisasi, termasuk nama PAC;
-• status verifikasi email dan waktu login terakhir.
-
-Jika login dengan Google digunakan, sistem menerima identitas dasar yang disetujui melalui Google, seperti email, nama, dan foto profil. Login Google hanya tersedia bagi akun Laci Digital yang sudah terdaftar dan aktif.`,
+Jika Anda memilih Masuk dengan Google, Laci Digital mencocokkan email terverifikasi dari Google dengan akun yang sudah terdaftar. Sistem dapat menggunakan foto dari Google jika profil Anda belum memiliki foto. Login Google tidak membuat akun Laci Digital baru.`,
   },
   {
     title: "3. Data Administrasi Organisasi",
-    content: `Sesuai fitur yang digunakan, sistem dapat menyimpan:
+    content: `Pengurus dapat mencatat informasi berikut sesuai kebutuhan administrasi.
 
-• periode kepengurusan;
-• arsip surat, berkas pimpinan, Berkas SP, agenda, dan pengajuan;
-• nomor surat, perihal, tanggal, status, catatan, serta file lampiran;
-• data anggota, seperti NIK, NIA, nama, email, nomor telepon, alamat, tempat dan tanggal lahir, jenis kelamin, jabatan, pekerjaan, pendidikan, instansi, riwayat pendidikan, dan riwayat kaderisasi;
-• informasi PAC, Cabang, kegiatan, dan data organisasi lain yang dimasukkan pengguna.
+• Data anggota meliputi nama, NIK, NIA, nomor RFID, foto, tempat dan tanggal lahir, jenis kelamin, alamat, email, dan nomor telepon.
+• Data kepengurusan dan pendidikan dapat mencakup jabatan, pekerjaan, instansi, minat, riwayat pendidikan, serta riwayat perkaderan.
+• Arsip dan pengajuan dapat memuat nomor surat, pengirim, penerima, tanggal, keperluan, deskripsi, lampiran, status, dan alasan penolakan.
+• Data kegiatan mencakup judul, waktu, lokasi, dan informasi penyelenggara.
 
-Pengguna wajib membatasi data yang dimasukkan pada informasi yang memang diperlukan untuk administrasi organisasi.`,
+Dokumen yang Anda unggah dapat memuat data orang lain. Periksa isi berkas dan gunakan hanya informasi yang diperlukan untuk tujuan administrasi tersebut.`,
   },
   {
     title: "4. Data Presensi",
-    content: `Peserta dapat mengisi presensi melalui tautan atau QR publik. Data yang dapat diproses meliputi nama, email, nomor telepon, organisasi, tingkatan, jabatan, instansi, waktu kehadiran, dan kegiatan yang diikuti.
+    content: `Saat Anda mengisi presensi, kami menggunakan nama lengkap, email, nomor telepon, organisasi, dan waktu pengisian untuk mencatat kehadiran. Sesuai pilihan pada formulir, kami juga dapat menerima informasi tingkat organisasi, asal pimpinan, jabatan, atau instansi.
 
-Email dan nomor telepon juga dipakai dalam bentuk hash untuk membantu mencegah pengisian ganda. Pengurus yang membuat presensi bertanggung jawab memastikan peserta mengetahui tujuan pengumpulan data tersebut.`,
+Sistem mengenkripsi nama, email, dan nomor telepon peserta. Untuk mendeteksi pengisian ganda pada kegiatan yang sama, sistem juga menyimpan nilai hash email dan nomor telepon.
+
+Tautan hasil presensi memuat kode akses yang berlaku 30 menit. Orang yang memiliki tautan lengkap dapat melihat rincian hasil selama kode masih berlaku. Jangan membagikan tautan tersebut.`,
   },
   {
     title: "5. Data Keamanan dan Aktivitas",
-    content: `Untuk keamanan, audit, dan penanganan masalah, sistem mencatat informasi seperti:
+    content: `Saat halaman masuk dibuka, peramban dapat meminta atau memperbarui koordinat perangkat, termasuk sebelum Anda mengirim formulir. Laci Digital menggunakan koordinat untuk mencari nama wilayah. Jika informasi lokasi yang diperlukan belum tersedia, formulir masuk meminta Anda mengizinkan akses lokasi.
 
-• alamat IP;
-• user agent, jenis browser, dan perangkat;
-• alamat lokasi ringkas saat login;
-• waktu, tindakan, modul, dan entitas yang diakses atau diubah;
-• sesi login serta waktu kedaluwarsanya;
-• status dan riwayat pengiriman email.
+Untuk memeriksa aktivitas akun, sistem dapat mencatat alamat IP, informasi peramban dan perangkat, waktu, tindakan, menu, serta alamat ringkas jika tersedia. Riwayat aktivitas terkait dengan periode kepengurusan.
 
-Browser meminta koordinat saat login. Koordinat dipakai untuk mencari alamat melalui layanan geolokasi dan disimpan sementara pada browser selama paling lama 24 jam. Log aktivitas menyimpan alamat lokasi ringkas, bukan password atau kode OTP.`,
+Catatan pengiriman email dapat memuat alamat penerima, subjek, jenis pesan, waktu, status pengiriman, dan keterangan jika pengiriman gagal.`,
   },
   {
     title: "6. Cara Data Diperoleh",
-    content: `Data diperoleh dari:
+    content: `Kami menerima data dari formulir yang Anda isi, berkas yang Anda unggah, perangkat yang Anda gunakan, dan akun Google jika Anda memilih metode masuk tersebut. Pengurus juga dapat memasukkan data anggota dan dokumen organisasi atas nama pimpinan yang diwakilinya.
 
-• informasi yang dimasukkan langsung oleh pengguna atau peserta;
-• akun Google saat pengguna memilih login dengan Google;
-• browser dan perangkat saat login atau menggunakan sistem;
-• aktivitas yang dilakukan melalui dashboard dan API;
-• dokumen, foto, dan file yang diunggah;
-• pengurus lain yang berwenang mengelola data organisasi.
-
-Jika Anda memasukkan data orang lain, pastikan Anda memiliki kewenangan organisasi dan telah memberikan informasi yang diperlukan kepada orang tersebut.`,
+Pengurus yang mencatat data orang lain harus memiliki kewenangan dan menjelaskan tujuan penggunaan data kepada mereka. Untuk data pribadi anak, orang tua atau wali harus memberikan persetujuan sebelum pengurus memasukkan data atau anak mengisi presensi. Hubungi panitia jika persetujuan tersebut belum tersedia.`,
   },
   {
     title: "7. Tujuan Pemrosesan",
-    content: `Data digunakan untuk:
+    content: `Kami menggunakan data akun untuk memeriksa identitas, menentukan menu yang dapat diakses, dan mengirim kode verifikasi. Data anggota dan dokumen mendukung pengelolaan arsip, pemeriksaan pengajuan, penyusunan laporan, dan pergantian periode kepengurusan.
 
-• membuat, memverifikasi, mengaktifkan, dan mengamankan akun;
-• menjalankan administrasi arsip, anggota, pengajuan, agenda, presensi, dan periode;
-• menerapkan hak akses Cabang dan PAC;
-• mengirim OTP serta notifikasi operasional;
-• menghasilkan ekspor dan backup yang diminta pengguna berwenang;
-• mencatat audit untuk mencegah penyalahgunaan dan menelusuri perubahan;
-• memperbaiki kesalahan, menjaga stabilitas, dan meningkatkan keamanan sistem.`,
+Untuk setiap pengajuan baru, kami menggunakan nama PAC, nomor surat, dan tanggal pengajuan untuk mengirim konfirmasi ke email PAC pengaju serta pemberitahuan ke email admin Cabang yang telah ditetapkan. Kedua pesan memuat tautan ke halaman detail pengajuan.
+
+Setelah Cabang memeriksa pengajuan, kami mengirim hasilnya ke email PAC pengaju. Jika Cabang menolak pengajuan, kami menyimpan alasan penolakan dan menyertakannya dalam email agar pengaju mengetahui bagian yang perlu diperbaiki.
+
+Panitia menggunakan data presensi untuk mencatat kehadiran. Pengelola menggunakan catatan aktivitas dan pengiriman email untuk menelusuri masalah, menangani dugaan penyalahgunaan, dan menjaga kelangsungan layanan.
+
+Jika pemrosesan bergantung pada persetujuan Anda, Anda dapat menarik persetujuan tersebut dengan menghubungi pengelola. Penarikan izin lokasi melalui peramban dapat memengaruhi proses masuk berikutnya.`,
   },
   {
     title: "8. Penyedia Layanan",
-    content: `Laci Digital menggunakan layanan berikut sesuai kebutuhan fitur:
+    content: `Beberapa fitur melibatkan penyedia layanan di luar Laci Digital.
 
-• Google OAuth untuk login dan Google reCAPTCHA untuk mengurangi penyalahgunaan form;
-• Cloudflare R2 untuk penyimpanan file dan backup;
-• penyedia SMTP untuk pengiriman OTP serta notifikasi;
-• BigDataCloud dan OpenStreetMap Nominatim untuk mengubah koordinat login menjadi alamat;
-• layanan hari libur untuk membantu tampilan kalender;
-• penyedia hosting aplikasi dan database.
+• Google menyediakan pilihan masuk dengan akun Google dan pemeriksaan reCAPTCHA pada formulir tertentu.
+• BigDataCloud dan, jika diperlukan, OpenStreetMap Nominatim menerima koordinat untuk mencari nama wilayah.
+• Penyedia hosting menjalankan aplikasi dan basis data. Cloudflare R2 menyimpan berkas unggahan serta cadangan basis data.
+• Penyedia email memproses alamat penerima dan isi pesan untuk mengirim kode verifikasi serta pemberitahuan.
+• Kalender meminta informasi hari libur dari layanan Tanggal Merah berdasarkan tahun.
 
-Data hanya dikirim sejauh yang diperlukan oleh fitur tersebut. Kebijakan privasi masing-masing penyedia juga berlaku ketika layanannya digunakan.`,
+Saat Anda membuka tautan ke layanan lain, seperti Google Drive, Google Maps, atau WhatsApp, layanan tersebut menerapkan kebijakan privasinya sendiri.`,
   },
   {
     title: "9. Cookie dan Penyimpanan Browser",
-    content: `Sistem memakai cookie dan penyimpanan browser yang diperlukan untuk fungsi utama, antara lain:
+    content: `Laci Digital menggunakan cookie sesi agar Anda tetap masuk serta cookie sementara untuk memeriksa proses masuk dengan Google. Peramban juga dapat menyimpan pilihan periode, preferensi tampilan, dan waktu tunggu pengiriman ulang OTP.
 
-• cookie sesi untuk mempertahankan login;
-• cookie state sementara untuk melindungi alur login Google;
-• lokasi dan alamat login yang berlaku paling lama 24 jam;
-• pilihan periode yang sedang dilihat;
-• preferensi antarmuka yang diperlukan oleh aplikasi.
+Cookie koordinat dan alamat lokasi berlaku hingga 24 jam sejak masing-masing disimpan atau diperbarui. Batas ini berlaku untuk cookie di perangkat. Riwayat aktivitas yang sudah tersimpan di server memiliki masa simpan tersendiri.
 
-Cookie sesi menggunakan pengaturan HttpOnly dan SameSite. Pada lingkungan produksi, cookie sesi juga dikirim melalui koneksi HTTPS. Memblokir cookie penting dapat membuat login, periode, atau fitur lain tidak berfungsi.`,
+Anda dapat menghapus cookie melalui pengaturan peramban. Setelah itu, Anda mungkin perlu masuk kembali, memilih ulang periode, atau mengizinkan akses lokasi.`,
   },
   {
     title: "10. Keamanan Data",
-    content: `Sistem menerapkan kontrol teknis dan operasional, termasuk:
+    content: `Laci Digital menyimpan kata sandi dalam bentuk hash bcrypt. Sistem juga menyimpan hash untuk token sesi dan OTP baru. Kami mengenkripsi data tertentu, termasuk NIK dan nomor telepon anggota, berkas yang baru diunggah, serta cadangan basis data baru.
 
-• hash bcrypt untuk password;
-• token sesi dan OTP yang disimpan dalam bentuk digest;
-• enkripsi AES-GCM untuk data sensitif dan file baru yang ditetapkan terenkripsi;
-• validasi input, pembatasan ukuran request, dan pemeriksaan file;
-• autentikasi, otorisasi berbasis peran, dan pembatasan kepemilikan data;
-• rate limit, validasi origin, dan pencatatan audit;
-• backup baru yang dienkripsi.
-
-Tidak ada sistem yang dapat menjamin keamanan mutlak. Pengguna tetap harus menjaga perangkat, email, password, dan sesi login miliknya.`,
+Peran akun dan kepemilikan data membatasi akses ke fitur. Setelah Anda mengunduh dokumen atau mengekspor data, simpan salinan tersebut di perangkat yang terlindungi dan bagikan hanya kepada penerima yang berwenang.`,
   },
   {
     title: "11. Akses dan Pengungkapan",
-    content: `Sekretaris PAC mengakses data dalam lingkup akun dan periodenya. Sekretaris Cabang dapat mengakses data lintas PAC melalui fitur Cabang yang tersedia untuk verifikasi, pengelolaan akun, administrasi, dan pengawasan organisasi.
+    content: `Sekretaris PAC mengelola data internal PAC yang diwakilinya. Sekretaris Cabang dapat meninjau data lintas PAC melalui fitur pengelolaan akun, pemantauan anggota, pemeriksaan pengajuan, dan riwayat aktivitas.
 
-Data dapat diungkapkan kepada pengurus yang berwenang, penyedia layanan yang diperlukan untuk menjalankan sistem, atau pihak yang diwajibkan oleh hukum. Data tidak digunakan untuk menjual profil anggota atau peserta kepada pihak lain.`,
+• Referensi Pengajuan menampilkan pengajuan lintas PAC pada periode aktif Cabang. Rincian dapat mencakup nama dan email pengaju, nomor surat, keperluan, deskripsi, status, serta alasan penolakan. PAC lain tidak mendapat akses ke lampiran melalui menu ini.
+• Panitia pemilik presensi dan Sekretaris Cabang dapat melihat rincian peserta sesuai hak aksesnya.
+• Informasi publik mencakup nama PAC dan jumlah anggota, serta judul, waktu, lokasi, dan nama akun pembuat agenda. Hindari mencantumkan informasi pribadi dalam judul atau lokasi kegiatan.
+
+Laci Digital juga menyediakan akses bagi sistem lain melalui kunci integrasi. Data yang dapat dibaca melalui integrasi ini mencakup data anggota, nama dan email akun, periode, arsip, pengajuan, dan agenda. Pengelola hanya boleh memberikan akses sesuai kewenangan organisasi.`,
   },
   {
     title: "12. Penyimpanan dan Penghapusan",
-    content: `Data aktif disimpan selama akun, periode, atau kegiatan administrasi masih diperlukan. OTP berlaku 5 menit. Sesi berakhir saat kedaluwarsa, logout, akun dinonaktifkan, atau password direset sesuai mekanisme sistem.
+    content: `Masa simpan bergantung pada jenis data dan tindakan pengurus. Kode OTP berlaku lima menit. Keluar dari akun mengakhiri sesi yang sedang digunakan. Saat Cabang mengatur ulang kata sandi PAC, sistem mengakhiri seluruh sesi akun tersebut.
 
-Penghapusan akun atau periode menghapus data terkait dari database aktif melalui relasi yang tersedia. File terkait akan dihapus dari object storage saat proses penghapusan berhasil.
+Pergantian periode aktif tidak otomatis menghapus arsip periode sebelumnya. Data anggota, arsip, presensi, dan riwayat terkait dapat tetap tersimpan sampai pengurus menghapus catatan, periode, atau akun yang terhubung. Catatan pengiriman email tersimpan terpisah.
 
-Backup database baru dienkripsi dan dibatasi hingga 10 backup terbaru. Data yang sudah dihapus dari sistem aktif dapat tetap ada dalam backup sampai backup tersebut keluar dari rotasi. Catatan keamanan dan log dapat disimpan selama diperlukan untuk audit serta penanganan insiden.`,
+Berkas unggahan berada di penyimpanan terpisah. Penghapusan akun atau periode dari basis data tidak menjamin semua salinan berkas ikut terhapus. Anda dapat meminta pengelola memeriksa berkas tertentu.
+
+Setiap kali membuat cadangan baru, sistem mencoba menghapus cadangan terlama jika jumlahnya melebihi 10. Karena itu, masa simpan cadangan bergantung pada frekuensi pencadangan. Data yang sudah dihapus dari sistem aktif dapat tetap ada dalam cadangan lama hingga salinan itu dihapus.`,
   },
   {
     title: "13. Pilihan dan Hak Anda",
-    content: `Pengguna dapat memperbarui profil dan data yang berada dalam kewenangannya melalui dashboard. Untuk koreksi akun, penghapusan akun, akses yang salah, atau permintaan terkait data pribadi, hubungi Sekretaris Cabang atau pengelola Laci Digital.
+    content: `Anda dapat memperbarui profil melalui akun Anda. Untuk data anggota atau presensi, Anda juga dapat menghubungi pengurus atau panitia yang mencatatnya.
 
-Permintaan akan diperiksa berdasarkan identitas pemohon, kewenangan organisasi, kebutuhan administrasi, keamanan, serta kewajiban yang berlaku. Penghapusan data tertentu dapat ditolak atau ditunda jika data masih diperlukan untuk audit atau penyelesaian proses organisasi.`,
+Anda dapat meminta penjelasan, akses atau salinan data, perbaikan, pembatasan atau penghentian pemrosesan, dan penghapusan data sesuai ketentuan yang berlaku. Jika Anda mewakili anak, sampaikan hubungan Anda dengan anak tersebut.
+
+Kirim permintaan melalui kontak di bawah. Sebutkan jenis data, nama PAC atau kegiatan, dan tindakan yang Anda minta. Pengelola dapat meminta informasi tambahan untuk memeriksa identitas dan kewenangan Anda sebelum memberikan akses atau menindaklanjuti permintaan.`,
   },
   {
     title: "14. Perubahan dan Kontak",
-    content: `Kebijakan ini dapat diperbarui saat fitur, penyedia layanan, atau praktik keamanan berubah. Tanggal pembaruan terakhir ditampilkan pada halaman ini.
+    content: `Kami mencantumkan tanggal pembaruan terakhir di bagian atas halaman ini agar Anda dapat memeriksa perubahan kebijakan.
 
-Pertanyaan atau permintaan terkait privasi dapat disampaikan melalui:
+Untuk permintaan terkait data pribadi atau laporan dugaan penyalahgunaan, hubungi pengelola Laci Digital PC IPNU IPPNU Kabupaten Magetan melalui email ${CONTACT_EMAIL} atau WhatsApp +62 858-5051-2135.
 
-Email: lacipelajarnumagetan@gmail.com
-WhatsApp: +62 858-5051-2135
-Lokasi: Magetan, Jawa Timur, Indonesia`,
+Jangan sertakan kata sandi, kode OTP, foto identitas, atau daftar anggota lengkap dalam pesan awal.`,
   },
 ];
 
@@ -157,11 +130,9 @@ export default function KebijakanPrivasiClient({
 }) {
   return (
     <LegalPageShell
-      badge="Privasi"
-      title="Kebijakan Privasi"
-      description="Penjelasan tentang data yang diproses Laci Digital, tujuan penggunaannya, penyedia layanan, keamanan, serta pilihan pengguna."
-      updatedAt="30 Oktober 2026"
-      icon={ShieldCheck}
+      path="/kebijakan-privasi"
+      description="Pelajari data yang kami gunakan, siapa yang dapat melihatnya, serta cara meminta salinan, perbaikan, atau penghapusan data Anda."
+      updatedAt="18 Desember 2026"
       sections={sections}
       isAuthenticated={isAuthenticated}
     />

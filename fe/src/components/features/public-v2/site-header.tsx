@@ -137,8 +137,29 @@ export function SiteHeader({ isAuthenticated = false }: SiteHeaderProps) {
     const isPageReload = navEntry?.type === "reload"
     let isRestorationComplete = !isPageReload
     let programmaticLockUntil = 0
+    let lastScrolled: boolean | undefined
+    let lastSection: SectionId | undefined
+    const storedScrolled = sessionStorage.getItem("laci_nav_scrolled") === "1"
+
+    // Section positions change with content and breakpoints, not with scroll.
+    const sections: { id: SectionId; element: HTMLElement; top: number }[] = []
+    if (pathname === "/") {
+      for (const { id } of sectionNavItems) {
+        const element = document.getElementById(id)
+        if (element && id !== "home") sections.push({ id, element, top: 0 })
+      }
+    }
+    let bottom = 0
+    const measureSections = () => {
+      for (const section of sections) {
+        section.top = section.element.getBoundingClientRect().top + window.scrollY
+      }
+      bottom = document.documentElement.scrollHeight - 80
+    }
 
     const applyActiveSection = (sec: SectionId) => {
+      if (lastSection === sec) return
+      lastSection = sec
       setActiveSection(sec)
       document.documentElement.setAttribute("data-section", sec)
       sessionStorage.setItem("laci_nav_section", sec)
@@ -150,7 +171,6 @@ export function SiteHeader({ isAuthenticated = false }: SiteHeaderProps) {
         window.pageYOffset ||
         document.documentElement.scrollTop ||
         0
-      const storedScrolled = sessionStorage.getItem("laci_nav_scrolled") === "1"
 
       // Preserve stored scroll state until reload restoration completes.
       const nextScrolled =
@@ -158,14 +178,13 @@ export function SiteHeader({ isAuthenticated = false }: SiteHeaderProps) {
           ? scrollY > 24
           : scrollY > 24 || storedScrolled
 
-      setIsScrolled(nextScrolled)
-      document.documentElement.setAttribute(
-        "data-scrolled",
-        nextScrolled ? "true" : "false"
-      )
-
-      if (isRestorationComplete || fromUserScrollEvent || scrollY > 24) {
-        sessionStorage.setItem("laci_nav_scrolled", nextScrolled ? "1" : "0")
+      if (lastScrolled !== nextScrolled) {
+        lastScrolled = nextScrolled
+        setIsScrolled(nextScrolled)
+        document.documentElement.dataset.scrolled = String(nextScrolled)
+        if (isRestorationComplete || fromUserScrollEvent || scrollY > 24) {
+          sessionStorage.setItem("laci_nav_scrolled", nextScrolled ? "1" : "0")
+        }
       }
 
       if (pathname !== "/") return
@@ -178,24 +197,14 @@ export function SiteHeader({ isAuthenticated = false }: SiteHeaderProps) {
         return
       }
 
-      const reachedBottom =
-        window.innerHeight + scrollY >=
-        document.documentElement.scrollHeight - 80
-      if (reachedBottom) {
+      if (window.innerHeight + scrollY >= bottom) {
         applyActiveSection("kontak")
         return
       }
 
-      const ids: SectionId[] = ["fitur", "resources", "kontak"]
       let current: SectionId = "home"
-      for (const id of ids) {
-        const el = document.getElementById(id)
-        if (el) {
-          const rect = el.getBoundingClientRect()
-          if (rect.top <= 240) {
-            current = id
-          }
-        }
+      for (const section of sections) {
+        if (section.top <= scrollY + 240) current = section.id
       }
       applyActiveSection(current)
     }
@@ -211,6 +220,15 @@ export function SiteHeader({ isAuthenticated = false }: SiteHeaderProps) {
       document.documentElement.setAttribute("data-section", "home")
     }
 
+    const layout = new ResizeObserver(() => {
+      measureSections()
+      updateFromScroll(false)
+    })
+    if (pathname === "/") {
+      measureSections()
+      layout.observe(document.body)
+      for (const section of sections) layout.observe(section.element)
+    }
     updateFromScroll(false)
 
     // Delay transitions until browser scroll restoration settles.
@@ -235,6 +253,7 @@ export function SiteHeader({ isAuthenticated = false }: SiteHeaderProps) {
     window.addEventListener("scroll", handleScroll, { passive: true })
     window.addEventListener("laci:nav-select", handleNavSelect)
     return () => {
+      layout.disconnect()
       window.clearTimeout(settleTimer)
       window.removeEventListener("scroll", handleScroll)
       window.removeEventListener("laci:nav-select", handleNavSelect)

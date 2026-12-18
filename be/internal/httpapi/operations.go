@@ -415,7 +415,8 @@ func (a *API) retryEmail(w http.ResponseWriter, r *http.Request) {
 		body = verificationEmailHTML(name, otp)
 	case "VERIFIED_SUCCESS":
 		var name string
-		if err := a.db.QueryRow(r.Context(), `SELECT "name" FROM "User" WHERE LOWER("email")=LOWER($1) AND "emailVerified"=true`, to).Scan(&name); err != nil {
+		var active bool
+		if err := a.db.QueryRow(r.Context(), `SELECT "name","isActive" FROM "User" WHERE LOWER("email")=LOWER($1) AND "emailVerified"=true`, to).Scan(&name, &active); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				writeError(w, 409, "USER_NOT_VERIFIED", "Akun tidak ditemukan atau belum terverifikasi")
 			} else {
@@ -423,7 +424,7 @@ func (a *API) retryEmail(w http.ResponseWriter, r *http.Request) {
 			}
 			return
 		}
-		body = verifiedSuccessEmailHTML(name)
+		body = verifiedSuccessEmailHTML(name, active)
 	case "PENGAJUAN_USER", "PENGAJUAN_ADMIN", "PENGAJUAN_STATUS":
 		var err error
 		body, err = a.pengajuanRetryBody(r.Context(), kind, meta)
@@ -502,7 +503,8 @@ func (a *API) pengajuanRetryBody(ctx context.Context, kind string, metadata map[
 	if err != nil {
 		return "", err
 	}
-	data := pengajuanEmailData{UserName: name, PACName: name, Number: number, Date: createdAt.Format("02/01/2006"), DetailURL: a.cfg.FrontendURL + "/dashboard/pengajuan-berkas/" + id, Status: status}
+	data := a.newPengajuanEmailData(id, name, number, createdAt)
+	data.Status = status
 	switch kind {
 	case "PENGAJUAN_USER":
 		if status != "PENDING" {

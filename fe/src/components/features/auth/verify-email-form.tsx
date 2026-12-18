@@ -174,27 +174,27 @@ function VerifyEmailContent() {
           </p>
 
           <form onSubmit={handleVerifyOtp} className="space-y-6">
-            <fieldset>
+            <fieldset className="@container mx-auto w-full max-w-[280px] min-w-0 sm:max-w-[348px]">
               <legend className="sr-only">Kode verifikasi 6 digit</legend>
-              <div className="flex justify-center gap-2 sm:gap-3">
-              {otp.map((digit, index) => (
-                <input
-                  key={index}
-                  ref={(el) => {
-                    otpInputs.current[index] = el;
-                  }}
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete={index === 0 ? "one-time-code" : "off"}
-                  aria-label={`Digit kode verifikasi ${index + 1}`}
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => handleOtpChange(index, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(index, e)}
-                  onPaste={handlePaste}
-                  className="h-12 w-10 rounded-xl border border-solid border-slate-200/80 bg-white text-center text-xl font-bold text-[#091526] shadow-none outline-none transition-colors hover:border-slate-300 focus:border-[#0a8744] focus:ring-0 sm:h-14 sm:w-12"
-                />
-              ))}
+              <div className="grid grid-cols-6 gap-1.5 @min-[280px]:gap-2 @min-[348px]:gap-3">
+                {otp.map((digit, index) => (
+                  <input
+                    key={index}
+                    ref={(el) => {
+                      otpInputs.current[index] = el;
+                    }}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete={index === 0 ? "one-time-code" : "off"}
+                    aria-label={`Digit kode verifikasi ${index + 1}`}
+                    maxLength={1}
+                    value={digit}
+                    onChange={(e) => handleOtpChange(index, e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(index, e)}
+                    onPaste={handlePaste}
+                    className="h-12 w-full min-w-0 rounded-xl border border-solid border-slate-200/80 bg-white text-center text-xl font-bold text-[#091526] shadow-none outline-none transition-colors hover:border-slate-300 focus:border-[#0a8744] focus:ring-0 sm:h-14"
+                  />
+                ))}
               </div>
             </fieldset>
 

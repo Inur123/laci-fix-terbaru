@@ -6,7 +6,7 @@ import { publicFont } from "@/lib/public-font";
 export const metadata: Metadata = {
   title: "FAQ - Pertanyaan Umum",
   description:
-    "Temukan jawaban dari pertanyaan yang sering ditanyakan seputar Laci Digital, platform manajemen organisasi PC IPNU IPPNU Kabupaten Magetan.",
+    "Panduan Laci Digital untuk mendaftar sebagai pengurus PAC, memverifikasi email, mengajukan berkas, mengelola data anggota, dan mengisi presensi.",
 };
 
 export default async function FAQPage() {
